@@ -1,6 +1,6 @@
 # Outer Range — A Wild West Simulator
 
-The home town is Dusty Gulch, which was also the game's name until December 2026. The server folder and service on Terminus keep that name, so nothing players have built is lost.
+The home town is Dusty Gulch, which was also the game's name until December 2026. On Terminus the two are separate games: Dusty Gulch keeps its own folder, service, port (8080) and saved world, and Outer Range has its own (port 8084).
 
 By Justin McMillen
 
@@ -20,23 +20,22 @@ On Terminus (Debian):
 
 ```bash
 sudo apt update && sudo apt install -y nodejs git
-sudo git clone https://github.com/justinmcmillen-lab/Outer-Range.git /opt/dusty-gulch
-cd /opt/dusty-gulch && node server.js
+sudo install -d -o "$USER" /opt/outer-range
+git clone https://github.com/justinmcmillen-lab/Outer-Range.git /opt/outer-range
+cd /opt/outer-range && PORT=8084 node server.js
 ```
 
-Then, from any computer or phone on your network or your Tailscale, open **http://terminus:8080** (or Terminus's Tailscale address, e.g. `http://100.x.y.z:8080`). Each player types a name on the title screen and rides in. Press Ctrl+C to stop it.
+Then, from any computer or phone on your network or your Tailscale, open **http://terminus:8084** (or Terminus's Tailscale address, e.g. `http://100.x.y.z:8084`). Each player types a name on the title screen and rides in. Press Ctrl+C to stop it.
 
 To keep it running all the time and start it after a reboot:
 
 ```bash
-sudo cp /opt/dusty-gulch/dusty-gulch.service /etc/systemd/system/
-sudo systemctl enable --now dusty-gulch
-journalctl -u dusty-gulch -f          # watch who joins and what they say
+sudo cp /opt/outer-range/outer-range.service /etc/systemd/system/
+sudo systemctl enable --now outer-range
+journalctl -u outer-range -f          # watch who joins and what they say
 ```
 
-Moving a server over from the old High-Plains-Drifter repo (once): `cd /opt/dusty-gulch && sudo git remote set-url origin https://github.com/justinmcmillen-lab/Outer-Range.git`
-
-To update to the newest version: `cd /opt/dusty-gulch && sudo git pull && sudo systemctl restart dusty-gulch`. Everything players have built is kept in `/var/lib/dusty-gulch/world.json` and survives updates.
+To update to the newest version: `cd /opt/outer-range && git pull && sudo systemctl restart outer-range`. Everything players have built is kept in `/var/lib/outer-range/world.json` and survives updates.
 
 `three.min.js` (the three.js 3D library, MIT licence) is included, so the game still loads if Terminus has no internet connection.
 

@@ -1,5 +1,5 @@
 # Keeps the Outer Range server running on Terminus, and starts it again after a reboot.
-# Install:  sudo cp dusty-gulch.service /etc/systemd/system/ && sudo systemctl enable --now dusty-gulch
+# Install:  sudo cp outer-range.service /etc/systemd/system/ && sudo systemctl enable --now outer-range
 [Unit]
 Description=Outer Range game server
 After=network-online.target
@@ -8,11 +8,11 @@ Wants=network-online.target
 [Service]
 Type=simple
 DynamicUser=yes
-StateDirectory=dusty-gulch
-WorkingDirectory=/opt/dusty-gulch
-Environment=PORT=8080
-Environment=WORLD_FILE=/var/lib/dusty-gulch/world.json
-ExecStart=/usr/bin/node /opt/dusty-gulch/server.js
+StateDirectory=outer-range
+WorkingDirectory=/opt/outer-range
+Environment=PORT=8084
+Environment=WORLD_FILE=/var/lib/outer-range/world.json
+ExecStart=/usr/bin/node /opt/outer-range/server.js
 Restart=on-failure
 RestartSec=5
 
