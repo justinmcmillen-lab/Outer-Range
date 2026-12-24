@@ -1,14 +1,16 @@
-# Dusty Gulch — A Wild West Simulator
+# Outer Range — A Wild West Simulator
+
+The home town is Dusty Gulch, which was also the game's name until December 2026. The server folder and service on Terminus keep that name, so nothing players have built is lost.
 
 By Justin McMillen
 
 A 3D Wild West game that runs in your web browser: ride, shoot, drink, hunt, build and survive the night in a frontier town under Scotts Bluff and Chimney Rock, with Gering, the North Platte and Lake Minatare to the south. It is also a showcase of historical firearms, each modelled and loaded the way the real one was.
 
-![Guns of Dusty Gulch](gun-showcase.jpg)
+![Guns of Outer Range](gun-showcase.jpg)
 
 ## Play on your own
 
-Open `index.html` in a desktop browser (Chrome, Edge, Firefox or Safari). Anything you build is saved in that browser.
+Open `index.html` in a desktop browser (Chrome, Edge, Firefox or Safari). Keep every `.js` file beside it: the country, the wildlife and the far towns each live in their own file. Anything you build is saved in that browser.
 
 ## Host it on Terminus (multiplayer)
 
@@ -18,7 +20,7 @@ On Terminus (Debian):
 
 ```bash
 sudo apt update && sudo apt install -y nodejs git
-sudo git clone https://github.com/justinmcmillen-lab/High-Plains-Drifter.git /opt/dusty-gulch
+sudo git clone https://github.com/justinmcmillen-lab/Outer-Range.git /opt/dusty-gulch
 cd /opt/dusty-gulch && node server.js
 ```
 
@@ -32,12 +34,35 @@ sudo systemctl enable --now dusty-gulch
 journalctl -u dusty-gulch -f          # watch who joins and what they say
 ```
 
+Moving a server over from the old High-Plains-Drifter repo (once): `cd /opt/dusty-gulch && sudo git remote set-url origin https://github.com/justinmcmillen-lab/Outer-Range.git`
+
 To update to the newest version: `cd /opt/dusty-gulch && sudo git pull && sudo systemctl restart dusty-gulch`. Everything players have built is kept in `/var/lib/dusty-gulch/world.json` and survives updates.
 
 `three.min.js` (the three.js 3D library, MIT licence) is included, so the game still loads if Terminus has no internet connection.
 
-**Shared between players:** positions, horses, gunshots, chat, everything built, and the time of day (so the full moon comes for everyone at once).
+**Shared between players:** positions, horses, gunshots, chat, everything built, felled trees and cabins, the time of day (so the full moon comes for everyone at once), claims staked on Cripple Creek and the record book at the Claims Office, and the quiet that follows when somebody stops the heart of the Blackwood. The train, the steamboat, the horsecars, the ball game and the gold strike all run off the server's clock, so everyone sees the same ones.
 **Each player's own:** zombies, animals, weather, money and guns. Shots don't hurt other players.
+
+## The country
+
+**Tab** unrolls a map of all of it (hold **Create** on a controller). Wheel or R1 / L1 to look closer, drag or the left stick to move about, click a spot to mark it: the mark shows on the compass until you get there. The buffalo herds, the train and other riders are drawn where they are at that moment.
+
+The country is a little over three miles across, about twelve times the ground it used to cover. The stage line runs between Dusty Gulch, Gering, Cripple Creek, Omaha and the Pacific for a few dollars, and there is a railroad east.
+
+- **The prairie.** Hills, wildflowers and grass that bends to gusts you can see coming. Four herds of buffalo, some of them ninety strong, graze their way round it; go slow and they let you in among them, fire a gun and they run. Elk, pronghorn, and a band of mustangs you can swing up on and gentle, if you stay on.
+- **West.** The Oregon Trail climbs through Mitchell Pass and over the Rockies, past hot springs you can soak in, a geyser, a high lake and its falls, then drops into the **Big Trees**, old-growth forest with trunks as wide as a cabin. Keep going and you come out at the **Pacific**: surf, sea stacks, a pier to fish from, a wreck and a lighthouse with a keeper.
+- **South: the gold rush.** The road from Gering goes up through the red rocks to **Cripple Creek, Colorado**, under Pikes Peak. Whistling Pete will give you a pan. Wash gravel in the creek, sell dust to the assayer at $20.67 an ounce, buy stakes and file a claim, put a rocker and then a sluice on it, and see off the men who come to jump it. Under the hill is the Long Shot mine, with quartz to pick, a cave-in to blast and tommyknockers to listen for. The richest gravel moves every twenty minutes; the Claims Office knows where.
+- **East: Omaha.** Take the train ($2) through the buffalo to a city of brick blocks, gas lamps and horsecars, with a courthouse, an opera house, a grand hotel, a gun maker, a newspaper that has heard about you, the stockyards, a smelter and Union Station. Ride the *Prairie Belle* up the Missouri, take a turn at bat at the ball ground, set off fireworks over the park, and be outside the First National when the bell starts ringing.
+- **North: the Blackwood.** Dead trees, lanterns nobody lit, things that move only when you are not looking, and something in the middle of it. The sign says turn back.
+- The badlands and the sand hills are out there too.
+
+Clouds are drawn as real volumes of cloud and drift with the wind, and it rains about a tenth as often as it used to.
+
+There are 38 curiosities to find. The game keeps count.
+
+## Graphics
+
+**O** steps through low, medium, high, ultra and automatic. Automatic picks a level for the machine and then adjusts to keep the game smooth. Low is meant for TV boxes and old laptops: no shadows and softer clouds, but the same country and everything in it.
 
 ## Building
 
@@ -62,9 +87,36 @@ Press **J** (or **R** with a full gun) to inspect the gun in your hand: it turns
 
 ## Controls
 
-**Keyboard and mouse:** WASD move · mouse look · click fire · R reload · J inspect · E interact · Shift run · Space jump · G gun tricks · H holster · X left-hand weapon · T first/third person · B camp · N build · Enter talk (multiplayer) · 1–9, 0 switch weapons.
+**Keyboard and mouse:** WASD move · mouse look · click fire · right-click aim and holster · hold click to fan · Caps Lock Dead Eye · hold Q weapon wheel · R reload · J inspect · E interact · Shift run · Space jump · G gun tricks · H holster · X left-hand weapon · T first/third person · B camp · N build · Tab map · O graphics · Enter talk (multiplayer) · 1–9, 0 switch weapons.
 
-**PS5 controller:** left stick move · right stick look · R1/R2 right hand · L1/L2 left hand or sights · □ reload · △ interact · ✕ jump · R3 tricks · D-pad weapons and holster · tap the touchpad to build.
+**PS5 controller:** left stick move · right stick look · R2 fire (hold from the hip to fan) · L2 aim and holster · R3 Dead Eye · R1 spin the gun, or mark in Dead Eye · L1 holster, hold for the weapon wheel · □ reload · △ interact · ✕ jump · D-pad weapons and holster · tap the touchpad to build · tap Create to camp, hold it for the map.
+
+In the chase view you move relative to the camera: he turns to face the way he is walking, so S brings him toward you, and the camera swings right round him. When you fire he squares up to the crosshair and raises the gun, then lowers it again. Horses steer the same way.
+
+He walks at an ordinary human pace (1.5 m/s). Hold **Shift** (○ or L3 on a controller) and he breaks into a jog, then a full run about a second later. With the gun up he walks briskly. The walk uses the joint angles people really walk with (`GAIT` and `V.stride` in `rider.js`), trued up so a boot that is down stays put.
+
+Horses walk, trot, then gallop as they speed up, changing over about a second, and take longer strides before they take quicker ones. Each hoof is planted and the leg above it folds at the joints a horse has: knee and fetlock in front, stifle, hock and fetlock behind. The shape is `horseShape` and the movement is `HR`, both in `kit.js`; `animHorse` in `index.html` drives them.
+
+## Gunplay
+
+- **Aim:** right-click or **L2** draws and aims one gun. Press again to holster it, or hold the button and it comes down when you let go. On a controller it locks on to the enemy or animal nearest the crosshair.
+- **Hip shooting:** fire without aiming. The draw is faster and the shot is looser. Anything hostile within about five paces is shot at whichever way it is. In a duel he turns, draws and fires in one press.
+- **Fanning:** from the hip, keep tapping the trigger or hold it down (or **V**). It climbs and scatters. Single six-guns only.
+- **Dead Eye:** **R3**, Caps Lock or the middle mouse button. Time slows. **R1** or **E** marks what is under the crosshair, one mark a round, and the trigger shoots them all. The gold bar under your health is what is left; kills fill it.
+- **Weapon wheel:** hold **L1** or **Q**, lean toward a gun with the right stick or mouse, and let go.
+- **Spinning:** **R1** spins the right gun, **L1** the left when you carry two, **G** both.
+  - Tap: one turn backwards. Keep tapping to keep it going.
+  - Two quick taps: it turns round and spins the other way.
+  - Three quick taps: it tips over onto the diagonal (three more to bring it upright).
+  - Two quick taps, then hold **R2** (or the trigger you use): he tosses it.
+  - Hold **R1** (or **G**): he finishes the turn and spins it into the holster.
+  - Firing cuts a spin short. Tap **L1** twice to holster with a spin when you carry one gun.
+- **Holsters:** he puts the gun away and draws it by hand: over the holster, down into the leather, and let go. Long guns are slung across his back and the knife rides in a sheath behind his belt. Changing guns puts one away before the next comes out. A second holster for the left hip costs $9 at the General Store, and you need it to carry two guns (**X** or D-pad up).
+- **Cap and ball:** you see him load by hand. He takes the brass flask off his belt and pours powder into each empty chamber, sets a ball in each and presses it home with the loading lever, then thumbs on the caps. If you have rolled paper cartridges in camp he uses those first and leaves the flask where it is. With two guns he loads the right, then holsters it and loads the left.
+- **Loading:** firing halfway through a load uses whatever is already in the cylinder (cap-and-ball guns and the Peacemaker).
+- The crosshair opens and closes with the true spread, turns red on an enemy and flashes when you hit.
+
+The gun turns on his trigger finger by the guard, quicker as the barrel falls and slower as it climbs, and the grip slaps back into his palm. **H** or **D-pad down** during a spin, or just after it, also spins it into the holster. The hand spin is `LIVE` and `spinHands` in `index.html`; the tosses and the holster spin are in `TRICKS`.
 
 ## Features
 
@@ -72,6 +124,7 @@ Press **J** (or **R** with a full gun) to inspect the gun in your hand: it turns
 - Gering, the North Platte, Lake Minatare, a rowboat and fishing
 - Zombies at night; get bitten and you become one
 - Horses that gallop and jump, a stagecoach and riders on the range
+- Buffalo herds, a gold rush, a railroad, a steamboat, a big city, an old-growth forest, an ocean and a very bad wood
 - The O.K. Corral gunfight, Wild Bill Hickok, Annie Oakley, Billy the Kid, Bass Reeves and more
 - Camping, cooking and cartridge-rolling by the fire
 - Meteorites: falling stars that land near you at night, and old ones out in the hills; sell them to the assayer in Gering
@@ -83,11 +136,11 @@ Press **J** (or **R** with a full gun) to inspect the gun in your hand: it turns
 
 East of the ranch is a rodeo arena with three mini games: the bison rodeo (stay on 8 seconds, lean against the bucks with A/D or the left stick), the barrel race (on horseback, cloverleaf round three barrels) and the tin-can shootout. Your best times are kept in the browser; on a server the scoreboard keeps the top ten per game in world.json and announces new records to everyone.
 
-Wild bison can be ridden too: walk up to one and press E. The Wildcat Hills pine forest is south-west of Gering.
+Wild bison can be ridden too: walk up to one and press E, slowly, or the whole herd leaves. The Wildcat Hills pine forest is south-west of Gering.
 
 ## Logs and cabins
 
-Up in the Wildcat Hills forest, walk up to a pine or a cedar and press **E** to swing the axe: six swings fell a pine, four a cedar. It creaks, topples away from you and crashes down, leaving a stump, and you buck it into logs (four from a pine, two from a cedar).
+Walk up to any tree outside a town and press **E** to swing the axe: six swings fell a big pine, fewer a small tree. The giants of the Big Trees stay standing. It creaks, topples away from you and crashes down, leaving a stump, and you buck it into logs (four from a pine, two from a cedar).
 
 Press **L** out in open country to stake out a log cabin just ahead of you, with its door facing you. It needs open, fairly level ground, out of town and clear of water and trees. Then walk around the site and press **E** to raise it: nine courses of notched logs with chinking between them (two logs each), then the gable ends and ridge pole (four), then the shake roof, door, windows and stone chimney (four). 26 logs all told. A finished cabin has a bunk, a table and a hearth; its windows glow and its chimney smokes, and you can sleep there till dawn. On a shared server, felled trees and cabins are shared by everyone and kept between visits.
 
@@ -102,7 +155,7 @@ Other players on a shared server still see you as a cowboy.
 
 ## Sandworms
 
-Out past the edges of the Territory, huge sandworms breach and dive on the horizon. Wander into the outer ranges and the ground starts to hum and then to shake as one comes for you under the sand. Get back toward town in time and it surfaces behind you; stay out there and it takes you whole, and you come to on the sheriff's porch. A hawk flying high enough is out of reach.
+North-east of town, in the sand hills, huge sandworms breach and dive on the horizon. Wander in among the dunes and the ground starts to hum and then to shake as one comes for you under the sand. Stand still and it loses you. Get back off the sand in time and it surfaces behind you; stay out there and it takes you whole, and you come to on the sheriff's porch. A hawk flying high enough is out of reach.
 
 ## Music
 
@@ -126,3 +179,21 @@ Walk up to the guitar player while the professor has the turn and he plays the t
 **The night sky listens:** each note makes a star glint, low notes to one side of the sky and high notes round the other, and the big moon pulses with every note and swells with the phrase.
 
 All of the music is in the public domain. The notes come from [Mutopia Project](https://www.mutopiaproject.org/) editions under free licences: Gnossiennes No. 1 and 2 are written out in `index.html`, and the rest are in `music.js`, which lists every editor and licence. The other pieces in `music.js` stay loaded, out of rotation; add a title to `PLAYLIST` in `index.html` to bring one back, and to `GUITAR_PIECES` to give it to the guitar player.
+
+## The files
+
+| File | What is in it |
+|---|---|
+| `index.html` | The game itself: the town, the guns, the people, the controls |
+| `land.js` | The shape of the country: hills, rivers, roads, what grows where |
+| `scenery.js` | Drawing it: ground, grass, trees, water, sky, clouds, light |
+| `kit.js` | Buildings, people and animals, built from code |
+| `rider.js` | Your own figure: body, clothes, hats, and how he moves |
+| `camp.js` | Your camp: tent, fire, kitchen, washing line, picket line |
+| `wild.js` | Herds, bears, birds, the coast and the hot springs |
+| `blackwood.js` | The Blackwood |
+| `gold.js` | Cripple Creek and the gold rush |
+| `city.js` | Omaha, the railroad and the steamboat |
+| `map.js` | The map |
+| `music.js` | The scores |
+| `server.js` | The multiplayer server |

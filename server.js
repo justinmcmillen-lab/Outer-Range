@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Dusty Gulch server: serves the game and lets everyone on it share one Territory.
+// Outer Range server: serves the game and lets everyone on it share one Territory.
 // No packages needed — just Node.js 14 or newer.   Run:  node server.js   (PORT=8080 by default)
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -18,6 +18,9 @@ let dirty = false;
 if (!world.scores) world.scores = {};
 if (!world.chopped) world.chopped = {};   // trees felled in the Wildcat Hills
 if (!world.cabins) world.cabins = {};     // log cabins people have raised
+if (!world.gold) world.gold = {};         // the Cripple Creek record book: name -> [best single find, all told], in troy ounces
+if (!world.claims) world.claims = {};     // claims staked on the creek: name -> [how far along it, 0 stakes / 1 rocker / 2 sluice]
+let heartAt = 0;                          // when the heart of the Blackwood was last stopped
 // mini-game records: lower is better for the barrels and the cans, higher for the bison rodeo
 const GAMES = { barrels: { n: 'Barrel race', low: true, min: 5, max: 90 }, cans: { n: 'Tin-can shootout', low: true, min: 1, max: 120 }, rodeo: { n: 'Bison rodeo', low: false, min: 0, max: 8 } };
 function addScore(name, g, v) {
@@ -29,7 +32,7 @@ function addScore(name, g, v) {
 setInterval(() => { if (!dirty) return; dirty = false; fs.writeFile(WORLD + '.tmp', JSON.stringify(world), err => { if (!err) fs.rename(WORLD + '.tmp', WORLD, () => {}); }); }, 5000);
 function clock() {
   const days = world.startDay + (Date.now() - world.startedAt) / 1000 / DAY_SECONDS;
-  return { d: days % 1, c: Math.floor(days), m: (0.36 + days / 8) % 1 };
+  return { d: days % 1, c: Math.floor(days), m: (0.36 + days / 8) % 1, now: Date.now() };   // now: the train, the steamboat and the gold strike run off this
 }
 
 // ---- web server ----
@@ -89,10 +92,10 @@ const num = v => typeof v === 'number' && isFinite(v);
 function handle(c, m) {
   if (!m || typeof m.t !== 'string') return;
   if (m.t === 'hello' && !c.name) {
-    c.name = String(m.name || 'Stranger').replace(/[^\w .'\-]/g, '').trim().slice(0, 20) || 'Stranger'; c.hat = (m.hat | 0) & 15;
+    c.name = String(m.name || 'Stranger').replace(/[^\w .'\-]/g, '').trim().slice(0, 20) || 'Stranger'; if (c.name === '__proto__') c.name = 'Stranger'; c.hat = (m.hat | 0) & 15;
     const blocks = Object.keys(world.blocks).map(k => { const p = k.split(',').map(Number); p.push(world.blocks[k]); return p; });
     const players = [...clients.values()].filter(o => o !== c && o.name).map(o => ({ id: o.id, name: o.name, hat: o.hat, st: o.st }));
-    send(c, { t: 'welcome', id: c.id, blocks, players, scores: world.scores, time: clock(), chopped: Object.keys(world.chopped), cabins: Object.values(world.cabins), server: require('os').hostname() });
+    send(c, { t: 'welcome', id: c.id, blocks, players, scores: world.scores, time: clock(), chopped: Object.keys(world.chopped), cabins: Object.values(world.cabins), gold: world.gold, claims: world.claims, server: require('os').hostname() });
     others(c, { t: 'join', id: c.id, name: c.name, hat: c.hat }); log(c.name + ' joined (' + clients.size + ' online)'); return;
   }
   if (!c.name) return;
@@ -115,14 +118,27 @@ function handle(c, m) {
     const days = world.startDay + (Date.now() - world.startedAt) / 1000 / DAY_SECONDS;
     let target = Math.floor(days) + m.d; if (target < days) target += 1;
     if (target - days <= 0.8) { world.startDay = target; world.startedAt = Date.now(); dirty = true; everyone({ t: 'time', time: clock() }); }
-  } else if (m.t === 'chop' && typeof m.id === 'string' && /^[pc]\d{1,4}$/.test(m.id)) {   // a tree came down
+  } else if (m.t === 'chop' && typeof m.id === 'string' && /^(?:[pc]\d{1,4}|x?-?\d{1,5}_-?\d{1,5})$/.test(m.id)) {   // a tree came down
     if (world.chopped[m.id]) return; world.chopped[m.id] = 1; dirty = true; others(c, { t: 'chop', id: m.id });
   } else if (m.t === 'cabin' && m.c && typeof m.c.id === 'string' && m.c.id.length <= 24 && [m.c.x, m.c.z, m.c.ry].every(num) && Number.isInteger(m.c.stage)) {   // a cabin staked out or raised another course
     const k = m.c, old = world.cabins[k.id];
-    if (k.stage < 0 || k.stage > 11 || Math.abs(k.x) > 2000 || Math.abs(k.z) > 2000) return;
+    if (k.stage < 0 || k.stage > 11 || Math.abs(k.x) > 5000 || Math.abs(k.z) > 5000) return;
     if (!old && Object.keys(world.cabins).length >= 200) return;
     if (old && k.stage < old.stage) return;
     world.cabins[k.id] = { id: k.id, x: k.x, z: k.z, ry: k.ry, stage: k.stage }; dirty = true; others(c, { t: 'cabin', c: world.cabins[k.id] });
+  } else if (m.t === 'gold' && num(m.best) && num(m.total) && m.best >= 0 && m.best <= 15 && m.total >= m.best * 0.99 && m.total < 1e5) {   // somebody weighed in at the assay office
+    const now = Date.now(); if (now - (c.goldT || 0) < 1500) return; c.goldT = now;
+    const old = world.gold[c.name], best = Math.round(Math.max(m.best, old ? old[0] : 0) * 100) / 100, total = Math.round(Math.max(m.total, old ? old[1] : 0) * 100) / 100;
+    if (old && old[0] === best && old[1] === total) return;
+    const top = Math.max(0, ...Object.keys(world.gold).filter(n => n !== c.name).map(n => world.gold[n][0]));
+    world.gold[c.name] = [best, total]; const names = Object.keys(world.gold); if (names.length > 40) delete world.gold[names.sort((a, b) => world.gold[a][0] - world.gold[b][0])[0]];
+    dirty = true; everyone({ t: 'gold', gold: world.gold, news: best >= 0.2 && best > top && (!old || best > old[0]) ? c.name + ' has the richest single find on the creek: ' + best.toFixed(2) + ' ounces.' : undefined });
+  } else if (m.t === 'claim' && num(m.s)) {   // four stakes on the creek, or a claim given up
+    const s = Math.round(m.s), lv = Math.max(0, Math.min(2, m.lv | 0));
+    if (s === 0) { if (!world.claims[c.name]) return; delete world.claims[c.name]; } else { if (s < 400 || s > 2200 || (!world.claims[c.name] && Object.keys(world.claims).length >= 60)) return; world.claims[c.name] = [s, lv]; }
+    dirty = true; others(c, { t: 'claim', name: c.name, c: world.claims[c.name] || null });
+  } else if (m.t === 'heart') {   // the heart of the Blackwood, stopped: quiet for everybody
+    const now = Date.now(); if (now - heartAt < 600000) return; heartAt = now; others(c, { t: 'heart', name: c.name }); log(c.name + ' stopped the heart of the Blackwood');
   } else if (m.t === 'chat' && typeof m.msg === 'string') {
     const now = Date.now(); if (now - c.chatT < 700) return; c.chatT = now;
     const msg = m.msg.replace(/[\u0000-\u001f]/g, '').trim().slice(0, 140); if (msg) { everyone({ t: 'chat', id: c.id, name: c.name, msg }); log(c.name + ': ' + msg); }
@@ -133,7 +149,7 @@ setInterval(() => { for (const c of clients.values()) send(c, null, frame(9, Buf
 function log(s) { console.log(new Date().toISOString().slice(0, 19).replace('T', ' ') + '  ' + s); }
 
 server.listen(PORT, '0.0.0.0', () => {
-  log('Dusty Gulch is open on port ' + PORT + '. ' + Object.keys(world.blocks).length + ' blocks in the Territory.');
+  log('Outer Range is open on port ' + PORT + '. ' + Object.keys(world.blocks).length + ' blocks in the Territory.');
   const nets = require('os').networkInterfaces();
   for (const n of Object.values(nets)) for (const a of n) if (a.family === 'IPv4' && !a.internal) log('  play at  http://' + a.address + ':' + PORT);
 });

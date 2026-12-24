@@ -1,7 +1,7 @@
-# Keeps the Dusty Gulch server running on Terminus, and starts it again after a reboot.
+# Keeps the Outer Range server running on Terminus, and starts it again after a reboot.
 # Install:  sudo cp dusty-gulch.service /etc/systemd/system/ && sudo systemctl enable --now dusty-gulch
 [Unit]
-Description=Dusty Gulch game server
+Description=Outer Range game server
 After=network-online.target
 Wants=network-online.target
 
