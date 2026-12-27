@@ -218,8 +218,11 @@ var DECKS=[]; function addDeck(x0,x1,z0,z1,y0,y1){ DECKS.push([x0,x1,z0,z1,y0,y1
 function deckH(x,z,h){ for(var i=0;i<DECKS.length;i++){ var d=DECKS[i]; if(x>=d[0]&&x<=d[1]&&z>=d[2]&&z<=d[3]){ var y=d[4]+(d[5]-d[4])*(z-d[2])/(d[3]-d[2]); if(y>h)h=y; } } return h; }
 var ROOMS=[];   // places that are not under the sky (the mine): boxes with their own floor, far off the map
 function shapeH(x,z){ return groundH(x,z,true); }   // the bare ground: no bridge decks, no dock, no Chimney Rock spire
+// the hole in the west pasture: perfectly round, and nobody has found the bottom
+var HOLE={x:-330,z:196,r:7.5,y:0,deep:60}; function inHole(x,z,m){ var a=x-HOLE.x, b=z-HOLE.z, r=HOLE.r+(m||0); return a*a+b*b<r*r; }
+var OLD=false; L.old=function(v){ OLD=!!v; };      // before anybody built anything: no bridges, no dock, no platforms
 function groundH(x,z,bare){
-  if(x>3600)return 0;
+  if(x>3600)return 0; if(!bare&&x>-338&&x<-322&&inHole(x,z))return HOLE.y-HOLE.deep; if(OLD)bare=true;
   if(!bare&&x>1500&&x<2290&&z>-288&&z<288&&kerb(x,z))return DECKS.length?deckH(x,z,0.16):0.16;
   var h=shaped(x,z);
   if(bare&&h>55&&x>CR.x-9&&x<CR.x+9&&z>CR.z-9&&z<CR.z+9)h=Math.min(h,57.5);
@@ -314,7 +317,7 @@ function cover(x,z,h,ny){
    kinds: 0 cottonwood · 1 ponderosa pine · 2 spruce · 3 aspen · 4 giant redwood · 5 dead and twisted · 6 juniper · 7 wind-bent cypress */
 var TS=8, TCELL=64, treeCells={}, FELLED={};
 var KEEP=[[-32,36,-90,60],[44,205,-140,100],[-32,32,-512,-88],[-70,70,664,840],[96,150,740,812],[-8,30,520,600],[20,150,80,150],[62,128,2246,2450],[2482,2562,92,230]];   // no trees in the streets, the ranch, the rifle range
-function noTrees(x,z){ for(var i=0;i<KEEP.length;i++){ var k=KEEP[i]; if(x>k[0]&&x<k[1]&&z>k[2]&&z<k[3])return true; } return false; }
+function noTrees(x,z){ if(inHole(x,z,11))return true; for(var i=0;i<KEEP.length;i++){ var k=KEEP[i]; if(x>k[0]&&x<k[1]&&z>k[2]&&z<k[3])return true; } return false; }
 function treeAt(i,j){
   var a=h3(i,j,1), b=h3(i,j,2), x=(i+0.12+0.76*a)*TS, z=(j+0.12+0.76*b)*TS, r=h3(i,j,3); if(x<-3080||x>2620||z<-1880||z>3560)return null;
   if(noTrees(x,z))return null; if(CLRN&&(isClear(x,z)||isClear(x+3.5,z)||isClear(x-3.5,z)||isClear(x,z+3.5)||isClear(x,z-3.5)))return null;
@@ -348,7 +351,7 @@ function trunkR(t){ return TRUNK[t.k]*t.s; }
    0 sagebrush · 1 yucca · 2 rock · 3 boulder · 4 fern · 5 fallen log · 6 bramble · 7 mushrooms · 8 cattail · 9 prickly pear · 10 green bush · 11 driftwood */
 var ICELL=32, IS=4;
 function itemCell(ci,cj){ var out=[], n=ICELL/IS, i, j; for(j=0;j<n;j++)for(i=0;i<n;i++){ var a=ci*n+i, b=cj*n+j, x=(a+h3(a,b,21))*IS, z=(b+h3(a,b,22))*IS, r=h3(a,b,23), t=h3(a,b,24), k=-1, s=0.7+0.7*h3(a,b,25);
-    if(inTownYard(x,z)||(Math.abs(x)<9&&z>50&&z<692)||(Math.abs(x)<26&&z<-88&&z>-505)||x<-3070||x>2600)continue; if(r>0.5||CLRN&&isClear(x,z))continue;
+    if(inTownYard(x,z)||(Math.abs(x)<9&&z>50&&z<692)||(Math.abs(x)<26&&z<-88&&z>-505)||x<-3070||x>2600)continue; if(r>0.5||CLRN&&isClear(x,z)||inHole(x,z,2.5))continue;
     var q=bio(x,z);
     if(q.w>0.4){ k=r<0.46?4:r<0.472?5:r<0.484&&t<0.5?7:r<0.494?3:-1; if(k===4)s*=1.2; if(k===5)s=1+t*1.5; }
     else if(q.e>0.3){ k=r<0.13?6:r<0.17?7:r<0.19?2:r<0.205?5:-1; if(k===6)s*=0.62+0.6*t; if(k===7)s*=1.5; }
@@ -373,7 +376,7 @@ L.clamp=clamp; L.sstep=sstep; L.mix=mix; L.gn=gn; L.fbm=fbm; L.ridge=ridge; L.h3
 L.SBF=SBF; L.sbH=sbH; L.crH=crH; L.WL=WL; L.SOUTH0=SOUTH0; L.RIV=RIV; L.RHW=RHW; L.riverDist=riverDist; L.LK=LK; L.lakeWob=lakeWob; L.lakeQ=lakeQ; L.lakeEdge=lakeEdge;
 L.BRZ=BRZ; L.BRL=BRL; L.DOCK=DOCK; L.GER=GER; L.segD=segD; L.hillMask=hillMask; L.CITY=CITY; L.moX=moX; L.MOW=MOW; L.EVIL=EVIL; L.evilQ=evilQ; L.DUNE=DUNE;
 L.duneQ=duneQ; L.BAD=BAD; L.badQ=badQ; L.GEY=GEY; L.CAMP=CAMP; L.PIKE=PIKE; L.TARN=TARN; L.coastX=coastX; L.cliffK=cliffK; L.TREEW=TREEW; L.FLATS=FLATS; L.flatK=flatK;
-L.BUTTES=BUTTES; L.rawH=rawH; L.PATHS=PATHS; L.VAL=VAL; L.CREEK=CREEK; L.UPPER=UPPER; L.ROADS=ROADS; L.kerb=kerb; L.CST=CST; L.addPad=addPad; L.PADS=PADS; L.groundH=groundH;
+L.BUTTES=BUTTES; L.rawH=rawH; L.PATHS=PATHS; L.VAL=VAL; L.CREEK=CREEK; L.UPPER=UPPER; L.ROADS=ROADS; L.kerb=kerb; L.CST=CST; L.addPad=addPad; HOLE.y=groundH(HOLE.x,HOLE.z,true); addPad(HOLE.x,HOLE.z,HOLE.y); L.HOLE=HOLE; L.inHole=inHole; L.PADS=PADS; L.groundH=groundH;
 L.MBR=MBR; L.PIER=PIER; L.waterY=waterY; L.waterAt=waterAt; L.waterDepth=waterDepth; L.onDeck=onDeck; L.roadDist=roadDist; L.creekDist=creekDist; L.inCity=inCity; L.curve=curve; L.shapeH=shapeH; L.bio=bio;
 L.cover=cover; L.treeCell=treeCell; L.plantTree=plantTree; L.fellTree=fellTree; L.FELLED=FELLED; L.trunkR=trunkR; L.TRUNK=TRUNK; L.TALL=TALL; L.TCELL=TCELL; L.itemCell=itemCell; L.ICELL=ICELL; L.inTownYard=inTownYard;
 L.LAWNS=LAWNS; L.BALL=BALL; L.lawn=lawn; L.addDeck=addDeck; L.DECKS=DECKS; L.clearAt=clearAt; L.isClear=isClear; L.forget=forget;

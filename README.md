@@ -152,6 +152,12 @@ Choose who rides in on the start screen, or press **K** to change.
 
 Other players on a shared server still see you as a cowboy.
 
+## The Drifter
+
+A tall, quiet man on a bay horse goes round and round the open country between Scotts Bluff and Chimney Rock with a dog beside him. He is the tan dot on the map. Ride up and press **E** to talk: he has news, a riddle a day, a dog that can sniff out a buried strongbox, and a weakness for a horse race at $3 a side. By day his guitar is on his back and his Winchester is in the saddle scabbard. After dark he camps, plays a tune of his own by the fire, and gets up to shoot any of the dead that come close. The chupacabra and the werewolf keep back from his fire as well. At sundown, from a long way off, look for a second rider.
+
+On a shared server each player has their own Drifter.
+
 ## Sandworms
 
 North-east of town, in the sand hills, huge sandworms breach and dive on the horizon. Wander in among the dunes and the ground starts to hum and then to shake as one comes for you under the sand. Stand still and it loses you. Get back off the sand in time and it surfaces behind you; stay out there and it takes you whole, and you come to on the sheriff's porch. A hawk flying high enough is out of reach.
@@ -193,6 +199,16 @@ All of the music is in the public domain. The notes come from [Mutopia Project](
 | `blackwood.js` | The Blackwood |
 | `gold.js` | Cripple Creek and the gold rush |
 | `city.js` | Omaha, the railroad and the steamboat |
+| `train.js` | The train itself |
+| `lumber.js` | Felling the giants and running a lumber camp |
+| `drifter.js` | The Drifter, his horse, his dog and his camp |
+| `shades.js` | The riders with nobody in the coats |
+| `iceage.js`, `mammoth.js` | The Ice Age and its mammoths |
+| `void.js` | The hole in the ground |
+| `bond.js` | How a horse comes to trust you |
+| `life.js` | What time does to him: hair, beard, and getting harder to kill |
+| `loft.js`, `sculpt.js`, `hair.js` | The shapes of the figures and their hair |
+| `vesper/`, `blackout/` | Vesper City and its Blackout, reached from Outer Range |
 | `map.js` | The map |
 | `music.js` | The scores |
 | `server.js` | The multiplayer server |

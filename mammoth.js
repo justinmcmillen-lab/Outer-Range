@@ -1,0 +1,72 @@
+/* mammoth.js — woolly mammoths, for the time the hole sets you down too early.
+   The hide is a few smooth shapes (loft.js); over it goes the wool, grown lock by lock and combed down by its own weight (hair.js), long at the
+   skirts and short on the brow. The trunk is bent afresh every frame. void.js decides where they walk. */
+(function(root){ 'use strict';
+root.DGMammoth=function(W){
+var THREE=W.THREE, S=W.SCN, K=W.KIT, HAIR=root.DGHAIR(THREE,S), Loft=root.DGLOFT, LOW=S.Q.simple, FINE=S.Q.fine, PI=Math.PI, V={};
+function clamp(v,a,b){ return v<a?a:v>b?b:v; } function mix(a,b,t){ return a+(b-a)*t; } function sst(a,b,x){ x=clamp((x-a)/(b-a),0,1); return x*x*(3-2*x); }
+function look(R,k,c){ var i=0; while(i<R.length-2&&k>R[i+1][0])i++; var a=R[i], b=R[i+1], t=clamp((k-a[0])/(b[0]-a[0]),0,1); t=t*t*(3-2*t)*0.6+t*0.4; return mix(a[c],b[c],t); }
+// he faces +z. Down his back: how far along, the middle of him there, half as wide, half as deep. The hump is at the shoulder and the back falls away behind it
+var BODY=[[-1.86,1.98,0.16,0.20],[-1.80,1.98,0.38,0.44],[-1.62,1.98,0.60,0.66],[-1.30,2.02,0.79,0.86],[-0.85,2.14,0.89,0.97],[-0.30,2.30,0.95,1.05],[0.20,2.46,0.97,1.12],[0.60,2.56,0.90,1.10],[0.95,2.60,0.74,0.94],[1.25,2.62,0.56,0.76],[1.50,2.60,0.40,0.56]];
+// down his face, from the knot on top of his skull to the root of the trunk, in the head's own space
+var HEAD=[[1.00,-0.02,0.08,0.10],[0.95,-0.01,0.22,0.24],[0.80,0.02,0.34,0.36],[0.58,0.09,0.42,0.45],[0.30,0.18,0.47,0.52],[0.00,0.30,0.48,0.53],[-0.28,0.46,0.41,0.43],[-0.52,0.60,0.31,0.32],[-0.74,0.70,0.245,0.25]];
+var BASE=[0,-0.70,0.68], TL=2.05, RINGS=LOW?10:18, SEG=LOW?8:12;
+
+/* ---------- the hide ---------- */
+var hideM=S.shader({},'attribute vec2 aK; varying vec3 vW,vN,vL; varying vec2 vK; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vN=mat3(modelMatrix)*normal; vL=position; vK=aK; gl_Position=projectionMatrix*viewMatrix*w; }',[S.LIB,S.SHLIB,'varying vec3 vW,vN,vL; varying vec2 vK;',
+ 'void main(){ vec3 off=vW-cameraPosition; float dist=length(off); vec3 V=-off/dist,N=normalize(vN),G=N; float k=vK.x; float a=atan(vL.x,vL.z),n1=texture2D(uNoi,vec2(a*.9+vL.z*.35,vL.y*.16)).g,n2=texture2D(uNoi,vec2(a*3.1+vL.z*1.3,vL.y*.42)).g,n3=texture2D(uNoi,vL.xz*.5+vL.y*.3).r; vec3 c; float sp=0.,pw=20.;',
+ ' if(k<.5){ c=mix(vec3(.050,.031,.019),vec3(.150,.092,.052),n1*.55+n2*.55); c*=.70+.55*n3; } else if(k<1.5){ c=mix(vec3(.78,.70,.54),vec3(.52,.40,.24),smoothstep(.45,.75,n2)*.55+.25*(1.-vK.y)); sp=.30; pw=34.; } else if(k<2.5){ c=vec3(.012,.008,.006); sp=1.6; pw=220.; } else if(k<3.5){ c=vec3(.30,.24,.18)*(.7+.5*n2); sp=.10; } else { float w=smoothstep(.35,.65,texture2D(uNoi,vec2(vL.x*.8,vL.y*3.4)).g); c=mix(vec3(.082,.056,.040),vec3(.160,.110,.076),w*.7+n1*.3); }',
+ ' if(k<1.5||k>3.5)c*=vK.y; float sh=sunShadow(vW,G)*cloudShade(vW),nl=dot(N,uSunD); vec3 l=mix(uGnd,uSky,N.y*.5+.5)*(.80+.20*N.y)+uSunC*sh*clamp(nl*.86+.12,0.,1.)+ptLight(vW,N); if(k<.5||k>3.5)c=mix(c,vec3(.80,.83,.88),smoothstep(.66,1.02,N.y+(n3-.5)*.8)*.07);',
+ ' vec3 col=c*l; if(sp>0.){ vec3 H=normalize(uSunD+V); col+=uSunC*sh*sp*pow(max(dot(N,H),0.),pw); if(k>1.5&&k<2.5)col+=dgSky(reflect(-V,N))*.10; } gl_FragColor=vec4(dgFog(col,off),1.); }'].join('\n'),{side:THREE.FrontSide});
+function geo(L){ var g=new THREE.BufferGeometry(), n=L.k, N=new Float32Array(n*3), A=new Float32Array(n*2), i; for(i=0;i<n;i++){ var x=L.N[i*3], y=L.N[i*3+1], z=L.N[i*3+2], l=Math.hypot(x,y,z)||1; N[i*3]=x/l; N[i*3+1]=y/l; N[i*3+2]=z/l; A[i*2]=L.A[i*4+1]; A[i*2+1]=L.A[i*4+2]; } g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(L.P),3)); g.setAttribute('normal',new THREE.BufferAttribute(N,3)); g.setAttribute('aK',new THREE.BufferAttribute(A,2)); g.setIndex(L.I); return g; }
+var sgs=LOW?14:30, bodyL=new Loft(), headL=new Loft(), upL=new Loft(), loL=new Loft(), i, s;
+(function(){ var n=LOW?14:34, R=[], j; for(j=0;j<=n;j++){ var z=mix(-1.86,1.50,j/n); R.push([0,look(BODY,z,1),z,look(BODY,z,2),look(BODY,z,3)]); } bodyL.pipe(R,sgs,0,0); })();
+(function(){ var n=LOW?12:28, R=[], j; for(j=0;j<=n;j++){ var y=mix(1.0,-0.74,j/n), k=-y; R.push([0,y,lookD(HEAD,y,1),lookD(HEAD,y,2),lookD(HEAD,y,3)]); } headL.pipe(R,sgs,1,0,{t:[0,-1,0]}); })();
+function lookD(R,y,c){ var i=0; while(i<R.length-2&&y<R[i+1][0])i++; var a=R[i], b=R[i+1], t=clamp((a[0]-y)/(a[0]-b[0]),0,1); t=t*t*(3-2*t)*0.6+t*0.4; return mix(a[c],b[c],t); }
+for(s=-1;s<=1;s+=2)(function(s){ var j, n=LOW?12:26, R=[], C=new THREE.CatmullRomCurve3([[0.20,-0.52,0.62],[0.36,-0.98,0.98],[0.62,-1.44,1.55],[0.74,-1.52,2.18],[0.62,-1.20,2.70],[0.40,-0.80,2.88]].map(function(q){ return new THREE.Vector3(q[0]*s,q[1],q[2]); })), p=new THREE.Vector3(); for(j=0;j<=n;j++){ C.getPointAt(j/n,p); var r=0.108*(1-0.80*Math.pow(j/n,1.7)); R.push([p.x,p.y,p.z,r,r,mix(0.62,1,sst(0,0.30,j/n))]); } headL.pipe(R,LOW?7:12,1,1);      // tusks: out, down, and round again
+  headL.pipe([[s*0.385,0.03,0.575,0.018,0.018],[s*0.412,0.03,0.592,0.040,0.040],[s*0.434,0.03,0.603,0.034,0.034],[s*0.448,0.03,0.609,0.010,0.010]],12,1,2,{side:'z'});      // the eye, small for the size of him
+  headL.pipe([[s*0.36,0.100,0.50,0.030,0.020],[s*0.412,0.088,0.585,0.050,0.024],[s*0.395,0.070,0.665,0.028,0.018]],8,1,4);
+  headL.sheet(function(u,v){ var a=(u-0.5)*2.7, w=Math.sin(v*PI*0.5+0.02); return [s*(0.455+0.17*Math.sin(v*1.5)+0.03*Math.cos(a*2)),0.20-0.44*v*Math.cos(a*0.62)+0.02,0.10-0.30*Math.sin(a*0.75)*w-0.10*v]; },LOW?6:12,LOW?4:8,1,4,{flip:s<0}); })(s);
+upL.col([[0.34,0,0,0.30,0.36],[0.10,0,0,0.42,0.47],[-0.30,0,0.01,0.39,0.43],[-0.70,0,0.02,0.31,0.34],[-1.02,0,0.03,0.265,0.285],[-1.14,0,0.03,0.20,0.21]],LOW?10:18,2,0);
+loL.col([[0.14,0,0.03,0.20,0.21],[0.02,0,0.03,0.270,0.290],[-0.25,0,0.01,0.245,0.260],[-0.55,0,0.00,0.245,0.265],[-0.74,0,0.03,0.285,0.315],[-0.88,0,0.05,0.320,0.350],[-0.965,0,0.05,0.325,0.355],[-0.985,0,0.05,0.26,0.29]],LOW?10:18,3,4);
+for(i=-1;i<=1;i++)loL.pipe([[i*0.155,-0.985,0.335-Math.abs(i)*0.055,0.070,0.030],[i*0.155,-0.915,0.365-Math.abs(i)*0.055,0.068,0.045],[i*0.150,-0.850,0.345-Math.abs(i)*0.055,0.030,0.015]],8,3,3);
+var tailL=new Loft(); tailL.pipe([[0,2.20,-1.78,0.09,0.09],[0,2.00,-1.92,0.075,0.075],[0,1.70,-1.96,0.055,0.055],[0,1.42,-1.95,0.035,0.035]],8,0,0);
+var G={body:geo(bodyL),head:geo(headL),up:geo(upL),lo:geo(loL),tail:geo(tailL)};
+
+/* ---------- the wool ---------- */
+var PLACE='void place(inout vec3 p,inout vec3 t,inout vec3 n,float b,float s){ p=(modelMatrix*vec4(p,1.)).xyz; mat3 r=mat3(modelMatrix); t=r*t; n=normalize(r*n); }', dens=LOW?0.26:FINE?1:0.55, wide=1/Math.sqrt(dens), R0=HAIR.rng(71);
+function shape(L){ return {P:L.P,N:L.N,I:L.I}; }
+function lock(p,d,L,w,sh,n,keep,wave){ var ph=R0()*6.28, wv=(wave||1)*(0.4+R0()), pts=HAIR.grow(p,d,L,function(w2,q,s){ w2[1]-=0.085+0.10*sst(0,0.25,s); w2[0]+=0.026*wv*Math.sin(s*15+ph); w2[2]+=0.026*wv*Math.sin(s*12+ph*1.7); },keep); return {g:0,L:L,f:L,w:w*wide*(0.7+0.7*R0()),sh:sh,h:0,b:0,n:n,p:pts}; }
+var bodyH=(function(){ var L=[], P=bodyL.P, mask=new Float32Array(bodyL.k), j; for(j=0;j<mask.length;j++)mask[j]=sst(-1.88,-1.70,P[j*3+2])*(1-0.8*sst(1.15,1.40,P[j*3+2])); 
+  HAIR.roots(shape(bodyL),mask,Math.round(5200*dens),19).forEach(function(q){ var cy=look(BODY,q[2],1), hh=look(BODY,q[2],3), e=(q[1]-cy)/hh, lo=sst(0.35,-0.55,e), up=sst(0.55,0.95,e), len=mix(0.30,0.92,lo)*(0.70+0.55*R0()); if(up>0)len=mix(len,0.24+0.14*R0(),up); if(e<-0.80)len*=0.62; var lay=R0();
+    L.push(lock([q[0],q[1],q[2]],[q[3]*0.75,q[4]*0.55-0.25,q[5]*0.5-0.32],len,0.015,0.62+0.60*R0()+0.16*up-0.16*(1-lay)*lo,[q[3],q[4]*0.8+0.15,q[5]],function(p,s){ var c=look(BODY,p[2],1), a=look(BODY,p[2],2)+0.02+0.055*lay, b=look(BODY,p[2],3)+0.02+0.055*lay, x=p[0]/a, y=(p[1]-c)/b, k=x*x+y*y; if(p[2]>-1.80&&p[1]>c-b*0.55&&k<1&&k>1e-4){ k=1/Math.sqrt(k); p[0]*=k; p[1]=c+(p[1]-c)*k; } else if(p[1]<=c-b*0.55&&Math.abs(p[0])<a*0.80*(0.5+0.5*Math.min(1,Math.abs(q[0])/0.3)))p[0]=(q[0]<0?-1:1)*a*0.80*(0.5+0.5*Math.min(1,Math.abs(q[0])/0.3)); })); });
+  for(j=0;j<70*dens;j++){ var a=R0()*6.28; L.push(lock([Math.sin(a)*0.04,1.62-0.24*R0(),-1.95+Math.cos(a)*0.04],[Math.sin(a)*0.5,-0.6,Math.cos(a)*0.4-0.1],0.34+0.3*R0(),0.012,0.5+0.5*R0(),[Math.sin(a),0.2,Math.cos(a)-0.4])); }
+  return HAIR.build(L,LOW?4:6); })();
+var headH=(function(){ var L=[], P=headL.P, A=headL.A, mask=new Float32Array(headL.k), j; for(j=0;j<mask.length;j++)if(A[j*4+1]===0){ var y=P[j*3+1], x=Math.abs(P[j*3]), z=P[j*3+2]; mask[j]=sst(-0.72,-0.45,y)*(Math.hypot(x-0.42,y-0.04,z-0.60)<0.125?0:1); }
+  HAIR.roots(shape(headL),mask,Math.round(1700*dens),23).forEach(function(q){ var top=sst(0.45,0.92,q[1]), side=sst(0.12,0.40,Math.abs(q[0]))*(1-top), front=sst(0.35,0.75,q[5])*(1-top), len=mix(0.22,0.52,side)*(1-0.45*front)*(0.7+0.6*R0()); len=mix(len,0.30+0.16*R0(),top); if(Math.hypot(Math.abs(q[0])-0.42,q[2]-0.60)<0.19&&q[1]>0.02&&q[1]<0.62)len=Math.min(len,Math.max(0.05,(q[1]-0.10)*0.62));      // not over his eyes
+    var lay=R0(); L.push(lock([q[0],q[1],q[2]],[q[3]*0.8,q[4]*0.6+0.35*top-0.15,q[5]*0.6+0.10*top],Math.max(0.05,len),0.0115,0.66+0.55*R0(),[q[3],q[4]*0.8+0.2,q[5]],function(p){ if(p[1]<-0.74)return; var z0=lookD(HEAD,p[1],1), a=lookD(HEAD,p[1],2)+0.015+0.035*lay, b=lookD(HEAD,p[1],3)+0.015+0.035*lay, x=p[0]/a, z=(p[2]-z0)/b, k=x*x+z*z; if(k<1&&k>1e-4){ k=1/Math.sqrt(k); p[0]*=k; p[2]=z0+(p[2]-z0)*k; } })); });
+  // the topknot, every which way: he spends a lot of time looking at it
+  for(j=0;j<(LOW?90:240);j++){ var ta=R0()*6.28, tr=0.34*Math.sqrt(R0()), tb=ta+(R0()-0.5)*2.6, ty=1.03-0.55*tr*tr; L.push(lock([Math.sin(ta)*tr*0.9,ty,lookD(HEAD,0.93,1)+Math.cos(ta)*tr],[Math.sin(tb)*0.8,0.45+0.5*R0(),Math.cos(tb)*0.8],0.26+0.26*R0(),0.0115,0.70+0.55*R0(),[Math.sin(ta)*0.6,0.9,Math.cos(ta)*0.6])); }
+  [-1,1].forEach(function(s){ for(var j=0;j<90*dens;j++){ var u=R0(); L.push(lock([s*(0.56+0.05*R0()),0.10-0.34*u,0.02+0.16*(R0()-0.5)],[s*0.5,-0.4,-0.2],0.20+0.22*R0(),0.010,0.6+0.5*R0(),[s,0.2,0])); } });
+  return HAIR.build(L,LOW?4:6); })();
+function legHair(L2,top,bot,n,lmin,lmax,seed){ var P=L2.P, m=new Float32Array(L2.k), j, L=[]; for(j=0;j<m.length;j++)m[j]=L2.A[j*4+1]===3?0:sst(bot-0.05,bot+0.10,P[j*3+1])*(1-sst(top-0.05,top+0.05,P[j*3+1])); HAIR.roots(shape(L2),m,Math.round(n*dens),seed).forEach(function(q){ var r0=Math.hypot(q[0],q[2]); L.push(lock([q[0],q[1],q[2]],[q[3]*0.6,-0.5,q[5]*0.6],mix(lmin,lmax,R0()),0.012,0.55+0.55*R0(),[q[3],0.25,q[5]],function(p){ var r=Math.hypot(p[0],p[2]), k=r0*1.05+0.01; if(r<k&&r>1e-3){ p[0]*=k/r; p[2]*=k/r; } })); }); return HAIR.build(L,LOW?3:5); }
+var upH=legHair(upL,0.05,-0.95,420,0.25,0.50,31), loH=legHair(loL,0.02,-0.72,330,0.14,0.30,37);
+function wool(q){ var m=HAIR.material({},PLACE,{fib:'.075',run:'.22',root:'.50'}), u=m.userData.u; u.uPath.value=q.tex; u.uLen.value.set(9,1,1,1); u.uSwK.value.set(0.13,0,0,0); u.uHC.value.set(0.046,0.028,0.017); u.uHC2.value.set(0.235,0.142,0.079); return m; }
+var HM={body:wool(bodyH),head:wool(headH),up:wool(upH),lo:wool(loH)}, sway=new THREE.Vector3();
+
+/* ---------- one of them ---------- */
+V.make=function(k){ var g=new THREE.Group(), h=new THREE.Group(), t=new THREE.BufferGeometry(), n=(RINGS+1)*(SEG+1), ix=[], i, j, ak=new Float32Array(n*2); function put(par,ge,sh){ var m=new THREE.Mesh(ge,hideM); m.castShadow=sh!==false; par.add(m); return m; } function hairy(par,q,mt){ var m=new THREE.Mesh(q.geo,mt); m.frustumCulled=false; m.raycast=function(){}; par.add(m); }
+  put(g,G.body); put(g,G.tail); hairy(g,bodyH,HM.body); h.position.set(0,2.80,1.28); g.add(h); put(h,G.head); hairy(h,headH,HM.head);
+  for(i=0;i<=RINGS;i++)for(j=0;j<=SEG;j++){ var e=(i*(SEG+1)+j); ak[e*2]=4; ak[e*2+1]=i<RINGS?1:0.6; if(i<RINGS&&j<SEG){ var a=e, b=e+1, c=e+SEG+1; ix.push(a,b,c,b,c+1,c); } } t.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3)); t.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(n*3),3)); t.setAttribute('aK',new THREE.BufferAttribute(ak,2)); t.setIndex(ix); var tm=put(h,t); tm.frustumCulled=false;
+  var legs=[[-0.50,0.62],[0.50,0.62],[-0.48,-1.32],[0.48,-1.32]].map(function(q){ var l=new THREE.Group(), lo=new THREE.Group(); l.position.set(q[0],1.965,q[1]); lo.position.y=-1.0; put(l,G.up); hairy(l,upH,HM.up); put(lo,G.lo); hairy(lo,loH,HM.lo); l.add(lo); g.add(l); return [l,lo]; }); g.scale.setScalar(k); return {g:g,h:h,t:t,legs:legs,k:k,ph:Math.random()*6,line:new Float32Array((RINGS+1)*3),tk:null,tw:0,tb:0}; };
+// bend the trunk: b0 how it leaves the face, b1 how it curls on the way down, side to side by c
+V.trunk=function(m,b0,b1,b2,c){ var P=m.t.attributes.position.array, N=m.t.attributes.normal.array, i, j, y=BASE[1], z=BASE[2], x=0, ds=TL/RINGS, e=0; for(i=0;i<=RINGS;i++){ var u=i/RINGS, a=b0+b1*u+b2*u*u, sd=c*u, ty=-Math.cos(a)*Math.cos(sd), tz=Math.sin(a)*Math.cos(sd), tx=Math.sin(sd), r=(m.line[i*3]=x,m.line[i*3+1]=y,m.line[i*3+2]=z,mix(0.245,0.078,Math.pow(u,0.72)))*(1+0.035*Math.sin(u*70)*(1-u*0.5)); if(i===RINGS)r*=0.35;
+    var nx=0, ny=Math.sin(a), nz=Math.cos(a);      // the front of it
+    for(j=0;j<=SEG;j++){ var q=j/SEG*2*PI, cs=Math.cos(q), sn=Math.sin(q), X=cs, Y=ny*sn, Z=nz*sn; N[e]=X; P[e++]=x+X*r; N[e]=Y; P[e++]=y+Y*r; N[e]=Z; P[e++]=z+Z*r; } if(i<RINGS){ x+=tx*ds; y+=ty*ds; z+=tz*ds; } } m.t.attributes.position.needsUpdate=m.t.attributes.normal.needsUpdate=true; };
+// sw: how big a step; hs: which way the head is turned; run: frightened, 0 to 1
+V.pose=function(m,T,n,sw,hs,run){ var ph=m.ph; [0,PI,PI*1.5,PI*0.5].forEach(function(q,j){ var w=Math.sin(ph+q), l=m.legs[j]; l[0].rotation.x=-0.25*w*sw; l[1].rotation.x=0.34*Math.max(0,Math.cos(ph+q))*sw+0.03; }); m.g.rotation.z=0.012*Math.sin(ph)*sw; m.h.rotation.set(0.05+0.045*Math.sin(ph)*sw+0.03*Math.sin(T*0.6+n)-0.20*run,hs+0.09*Math.sin(T*0.31+n*2),0.03*Math.sin(T*0.43+n));
+  var cu=0.5+0.5*Math.sin(T*0.23+n*1.9), b0=0.34+0.08*Math.sin(ph*0.5+n)+0.5*run, b1=-0.62-0.25*Math.sin(T*0.7+n)-0.6*run, b2=mix(0.25,1.55,cu)+2.4*run, c=0.42*Math.sin(T*0.5+n*2)+0.12*Math.sin(ph), w; if(m.tb>0){ b0=mix(b0,1.35,m.tb); b1=mix(b1,0.35,m.tb); b2=mix(b2,1.15,m.tb); c*=1-m.tb; }      // up it goes, to be heard
+  if(m.tk){ w=m.tw*m.tw*(3-2*m.tw); b0=mix(b0,m.tk[0],w); b1=mix(b1,m.tk[1],w); b2=mix(b2,m.tk[2],w); c=mix(c,m.tk[3],w); } V.trunk(m,b0,b1,b2,c); };
+V.frame=function(px,wx,wz){ sway.set(wx,0,wz); for(var k in HM){ var u=HM[k].userData.u; u.uPx.value=px; u.uSway.value.copy(sway); } };
+return V; };
+})(typeof window!=='undefined'?window:this);
