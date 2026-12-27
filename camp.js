@@ -147,7 +147,7 @@ var fm=S.shader({uF:{value:1},uS:{value:0}},[LIB,'uniform float uF,uS; varying v
 var fg=new THREE.PlaneGeometry(2,1,10,12); fg.translate(0,0.5,0); var fl=[0,1,2].map(function(i){ var m=fm.clone(); m.uniforms={}; for(var q in fm.uniforms)m.uniforms[q]=fm.uniforms[q]; m.uniforms.uS={value:i}; var f=new THREE.Mesh(fg,m); f.position.set([0,0.10,-0.12][i],0.09,[0,0.08,0.05][i]); f.frustumCulled=false; f.renderOrder=5+i*0.1; f.userData.kit=1; f.raycast=function(){}; g.add(f); return f; }), uF=fm.uniforms.uF;
 
 /* ---------- pitching it ---------- */
-var lamp=K.lamp(0,-60,0,15,[1,0.5,0.2],{night:false,fl:0.35}), lan=K.lamp(0,-60,0,6.5,[0.95,0.60,0.26],{fl:0.06}), lan2=K.lamp(0,-60,0,5,[0.8,0.5,0.22],{fl:0.06}); lamp.halo=false; [lamp,lan,lan2].forEach(function(l){ l.on=false; }); g.visible=false;
+var lamp=K.lamp(0,-60,0,15,[1,0.5,0.2],{night:false,fl:0.35}), lan=K.lamp(0,-60,0,6.5,[0.95,0.60,0.26],{fl:0.06}), lan2=K.lamp(0,-60,0,5,[0.8,0.5,0.22],{fl:0.06}); lamp.halo=false; [lamp,lan,lan2].forEach(function(l){ l.on=false; l.wild=1; }); g.visible=false;
 // where things land, in the world
 V.spot=function(x,z,ry,lx,lz){ var c=Math.cos(ry), s=Math.sin(ry); return [x+lx*c+lz*s,z-lx*s+lz*c]; };
 // of a few ways round, the one with the flattest ground under it and no trees in the tent

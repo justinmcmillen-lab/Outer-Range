@@ -9,7 +9,7 @@ const ROOT = __dirname;
 const WORLD = process.env.WORLD_FILE || path.join(ROOT, 'world.json');   // where the blocks people build are kept
 const DAY_SECONDS = 540;                 // one in-game day, same as the game
 const MAX_BLOCKS = 20000, MAX_PLAYERS = 24;
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.mp4': 'video/mp4', '.css': 'text/css', '.ico': 'image/x-icon' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.txt': 'text/plain; charset=utf-8', '.mp4': 'video/mp4', '.css': 'text/css', '.ico': 'image/x-icon' };
 
 // ---- the shared world: blocks, and the clock ----
 let world = { blocks: {}, scores: {}, startDay: 0.34, startedAt: Date.now() };
@@ -20,6 +20,7 @@ if (!world.chopped) world.chopped = {};   // trees felled in the Wildcat Hills
 if (!world.cabins) world.cabins = {};     // log cabins people have raised
 if (!world.gold) world.gold = {};         // the Cripple Creek record book: name -> [best single find, all told], in troy ounces
 if (!world.claims) world.claims = {};     // claims staked on the creek: name -> [how far along it, 0 stakes / 1 rocker / 2 sluice]
+if (!world.lcamps) world.lcamps = {};     // lumber camps in the Big Trees: name -> [x, z, quarter turns, what is built (bits), men]
 let heartAt = 0;                          // when the heart of the Blackwood was last stopped
 // mini-game records: lower is better for the barrels and the cans, higher for the bison rodeo
 const GAMES = { barrels: { n: 'Barrel race', low: true, min: 5, max: 90 }, cans: { n: 'Tin-can shootout', low: true, min: 1, max: 120 }, rodeo: { n: 'Bison rodeo', low: false, min: 0, max: 8 } };
@@ -92,11 +93,11 @@ const num = v => typeof v === 'number' && isFinite(v);
 function handle(c, m) {
   if (!m || typeof m.t !== 'string') return;
   if (m.t === 'hello' && !c.name) {
-    c.name = String(m.name || 'Stranger').replace(/[^\w .'\-]/g, '').trim().slice(0, 20) || 'Stranger'; if (c.name === '__proto__') c.name = 'Stranger'; c.hat = (m.hat | 0) & 15;
+    c.name = String(m.name || 'Stranger').replace(/[^\w .'\-]/g, '').trim().slice(0, 20) || 'Stranger'; if (c.name === '__proto__') c.name = 'Stranger'; c.hat = (m.hat | 0) & 15; c.fit = (m.fit | 0) & 63;
     const blocks = Object.keys(world.blocks).map(k => { const p = k.split(',').map(Number); p.push(world.blocks[k]); return p; });
-    const players = [...clients.values()].filter(o => o !== c && o.name).map(o => ({ id: o.id, name: o.name, hat: o.hat, st: o.st }));
-    send(c, { t: 'welcome', id: c.id, blocks, players, scores: world.scores, time: clock(), chopped: Object.keys(world.chopped), cabins: Object.values(world.cabins), gold: world.gold, claims: world.claims, server: require('os').hostname() });
-    others(c, { t: 'join', id: c.id, name: c.name, hat: c.hat }); log(c.name + ' joined (' + clients.size + ' online)'); return;
+    const players = [...clients.values()].filter(o => o !== c && o.name).map(o => ({ id: o.id, name: o.name, hat: o.hat, fit: o.fit, st: o.st }));
+    send(c, { t: 'welcome', id: c.id, blocks, players, scores: world.scores, time: clock(), chopped: Object.keys(world.chopped), cabins: Object.values(world.cabins), gold: world.gold, claims: world.claims, lcamps: world.lcamps, server: require('os').hostname() });
+    others(c, { t: 'join', id: c.id, name: c.name, hat: c.hat, fit: c.fit }); log(c.name + ' joined (' + clients.size + ' online)'); return;
   }
   if (!c.name) return;
   if (m.t === 'st' && Array.isArray(m.s) && m.s.length >= 6 && m.s.slice(0, 4).every(num)) {
@@ -137,6 +138,12 @@ function handle(c, m) {
     const s = Math.round(m.s), lv = Math.max(0, Math.min(2, m.lv | 0));
     if (s === 0) { if (!world.claims[c.name]) return; delete world.claims[c.name]; } else { if (s < 400 || s > 2200 || (!world.claims[c.name] && Object.keys(world.claims).length >= 60)) return; world.claims[c.name] = [s, lv]; }
     dirty = true; others(c, { t: 'claim', name: c.name, c: world.claims[c.name] || null });
+  } else if (m.t === 'look' && num(m.hat) && num(m.fit)) {   // somebody changed their hat or their clothes
+    c.hat = (m.hat | 0) & 15; c.fit = (m.fit | 0) & 63; others(c, { t: 'look', id: c.id, hat: c.hat, fit: c.fit });
+  } else if (m.t === 'lcamp' && [m.x, m.z, m.q, m.lv, m.men].every(num)) {   // a lumber camp pitched or added to
+    if (Math.abs(m.x) > 5000 || Math.abs(m.z) > 5000 || (!world.lcamps[c.name] && Object.keys(world.lcamps).length >= 40)) return;
+    world.lcamps[c.name] = [Math.round(m.x), Math.round(m.z), m.q & 3, m.lv & 255, Math.max(0, Math.min(40, m.men | 0))];
+    dirty = true; others(c, { t: 'lcamp', name: c.name, c: world.lcamps[c.name] });
   } else if (m.t === 'heart') {   // the heart of the Blackwood, stopped: quiet for everybody
     const now = Date.now(); if (now - heartAt < 600000) return; heartAt = now; others(c, { t: 'heart', name: c.name }); log(c.name + ' stopped the heart of the Blackwood');
   } else if (m.t === 'chat' && typeof m.msg === 'string') {
