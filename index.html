@@ -1278,22 +1278,40 @@ var GUNS=[
   hist:'Named for Jim Bowie, who made it famous at the Sandbar Fight of 1827. He died at the Alamo in 1836.',build:buildKnife}
 ];
 /* ---------- brought home from the other end of the hole ----------
-   What the police left in Blackout, by its number there (see blackout/js/11b-modern.js, where the shape comes from). It is not in GUNS, so not in the store or on the dead,
-   until the day he climbs out of the hole with it. Nobody here sells what it eats: the cartridges are whatever he carried back */
-function buildNine(){
-  var g=new THREE.Group(), y=0.034, sl=new THREE.Group(), mg=new THREE.Group(), i, s, poly=metal(0x1b1c1f,false,30,0x2a2c30), st=metal(0x2b2d32,false,80,0x6a7078), dk=M.dark, dot=new THREE.MeshBasicMaterial({color:0x7dff9a}); g.add(sl); g.add(mg);
-  prof([[-0.128,0.010],[-0.128,0.050],[-0.118,0.060],[0.186,0.060],[0.194,0.052],[0.194,0.010]],0.044,st,sl,0,0.003); for(i=0;i<7;i++)for(s=-1;s<2;s+=2)box(0.0016,0.036,0.0045,dk,s*0.0225,0.034,0.112-i*0.010,sl);
-  box(0.030,0.003,0.056,dk,0.004,0.0605,-0.010,sl); box(0.0016,0.022,0.056,dk,0.0224,0.046,-0.010,sl); tube(0.0125,0.016,st,0,y,-0.198,sl,16); tube(0.0082,0.002,dk,0,y,-0.2065,sl,12);
-  box(0.004,0.009,0.010,st,0,0.066,-0.180,sl); box(0.0035,0.004,0.002,dot,0,0.067,-0.1745,sl); box(0.026,0.009,0.010,st,0,0.066,0.116,sl); for(s=-1;s<2;s+=2)box(0.0035,0.004,0.002,dot,s*0.008,0.067,0.1215,sl);
-  prof([[-0.122,0.009],[0.158,0.009],[0.158,-0.012],[0.030,-0.016],[0.018,-0.024],[-0.112,-0.022],[-0.140,0.002]],0.040,poly,g,0,0.003); for(i=0;i<4;i++)box(0.034,0.005,0.008,poly,0,-0.016,-0.070-i*0.020,g);
-  ring(0,-0.046,0.044,0.031,0.0075,0.014,poly,g); prof([[0.002,-0.018],[0.006,-0.040],[-0.002,-0.058],[-0.008,-0.056],[-0.003,-0.040],[-0.008,-0.018]],0.007,st,g,0,0.0008);
-  prof([[-0.040,-0.012],[-0.052,-0.0975],[-0.070,-0.202],[-0.142,-0.206],[-0.128,-0.107],[-0.112,-0.022],[-0.110,-0.012]],0.043,poly,g,0,0.005);
-  prof([[-0.052,-0.02],[-0.080,-0.190],[-0.136,-0.196],[-0.104,-0.02]],0.026,st,mg,0,0.001); prof([[-0.072,-0.200],[-0.072,-0.212],[-0.146,-0.220],[-0.146,-0.206]],0.042,poly,mg,0,0.003);
-  return {g:g,cyl:null,mag:mg,guard:[0,-0.044,0.004],mass:[0,0.005,-0.02],muzzle:[0,y,-0.215]};
-}
-var LATER={10:{n:'Police 9 mm',later:true,year:2106,cal:'9 mm',cap:17,reload:1.25,cool:0.16,kick:0.018,spread:0.0045,smoke:1,vol:0.95,pitch:1.35,price:0,pos:HAND,
+   What the police and the army left in Blackout, by its number there. The shapes are Blackout's own (blackout/js/11b-modern.js, loaded at the foot of this page and built with
+   these tools); what is here is how each one behaves in this country. None is in GUNS, so not in the store or on the dead, until the day he climbs out of the hole with it.
+   Nobody here sells what they eat: the cartridges are whatever he carried back */
+var MODERN=[]; window.VC={gunKit:{M:M,m_:function(c,g){ var v=Math.round(40+90*g); return metal(c,false,30+70*g,v<<16|v<<8|Math.min(255,v+8)); },box:box,cyl:cyl,tube:tube,octTube:octTube,prof:prof,ring:ring,screw:screw,buildRevolver:buildRevolver},GUNS:MODERN};
+var LATER={
+ 10:{year:2106,cal:'9 mm',cool:0.16,kick:0.018,spread:0.0045,sy:0.069,pos:HAND,
   desc:'Seventeen shots in a box that slides up into the grip. No hammer to cock, no powder to pour, hardly any smoke.',
-  hist:'Left behind by the Vesper City police on the night the lights went out. Every gunsmith you show it to goes quiet and hands it back.',build:buildNine}};
+  hist:'Left behind by the Vesper City police on the night the lights went out. Every gunsmith you show it to goes quiet and hands it back.'},
+ 11:{year:2098,cal:'.44 Magnum',cool:0.34,kick:0.075,spread:0.0035,pos:HAND,
+  desc:'Six chambers, like an honest gun, but the cylinder swings out to the side and each round has the best part of a rifle behind it.',
+  hist:'Somebody’s own, found in Vesper City with a name scratched on the frame. It is the one gun from down there that an old hand understands at once.'},
+ 12:{year:2104,cal:'12 gauge',cool:0.62,kick:0.085,spread:0.045,sy:0.056,shotgun:true,pos:LONG,
+  desc:'Seven shells in a tube under the barrel, and a sliding fore-end that throws out the empty and brings up the next.',
+  hist:'It was propped behind the hotel barricade in Vesper City with every shell still in it.'},
+ 13:{year:2105,cal:'9 mm',cool:0.068,kick:0.007,spread:0.010,sy:0.102,pos:LONG,
+  desc:'Hold the trigger and it does not stop until you let go, or until thirty-two are gone. That takes about two seconds.',
+  hist:'Out of a Vesper City patrol car with every door open and nobody in it.'},
+ 14:{year:2107,cal:'5.56 mm',cool:0.095,kick:0.010,spread:0.005,sy:0.124,pos:LONG,
+  desc:'Thirty shots, as fast as the trigger is held, and a red dot in a little window that sits wherever the bullet will go.',
+  hist:'Army Roadblock 6, Vesper City. Nobody relieved them.'},
+ 15:{year:2107,cal:'7.62 mm',cool:0.082,kick:0.013,spread:0.011,sy:0.098,pos:LONG,
+  desc:'A hundred rounds on a belt, in a box that hangs underneath. It does the work of a line of men, and weighs about as much.',
+  hist:'It was still warm when he found it in Vesper City. That cannot be right.'},
+ 16:{year:2103,cal:'.338',cool:0.95,kick:0.065,spread:0.0002,sights:true,echo:true,pos:LONG,
+  desc:'One man, one bolt, five rounds and a spyglass on top. Where the glass looks, it hits.',
+  hist:'Found four windows up in Vesper City, beside a chair, with a view of the whole street.'}};
+function modern(id){ var b=MODERN[id-10], w=LATER[id], d={id:id,later:true,price:0}, k; if(!b||!w)return null; ['n','cap','reload','smoke','vol','pitch','pellets','auto','off'].forEach(function(q){ if(b[q]!==undefined)d[q]=b[q]; }); for(k in w)d[k]=w[k]; if(d.auto)d.vol*=0.62;
+  d.build=function(){ var m=b.b(); if(w.sy)m.sy=w.sy; m.g.traverse(function(o){ if(o.material&&o.material.e&&o.material.emissive)o.material.emissive.copy(o.material.color); }); return m; }; return d; }
+function slotOfId(id){ for(var i=0;i<GUNS.length;i++)if(GUNS[i].id===id)return i; return GUNS[id]&&!GUNS[id].later?id:-1; }
+// the slide, the bolt and the fore-end, which go by how long ago it fired
+function laterStep(){ var m=G.m, c=fireCool>0&&BT.t<=0?clamp(1-fireCool/G.cool,0,1):1, u=RL&&reloading>0?RL.t/RL.total:0, cy=c<1?Math.sin(clamp(c*(G.auto?1:2.2),0,1)*PI):0, rk=u>0.84?Math.sin((u-0.84)/0.16*PI):0;
+  if(m.slide)m.slide.position.z=0.058*Math.max(cy,u>0?1-ease((u-0.86)/0.08):ammo<=0?1:0);
+  if(m.bolt)m.bolt.position.z=G.sights?0.07*Math.max(c<1?Math.sin(clamp((c-0.25)/0.6,0,1)*PI):0,rk):0.045*Math.max(cy,rk);
+  if(m.pump)m.pump.position.z=0.075*Math.max(c<1?Math.sin(clamp((c-0.22)/0.62,0,1)*PI):0,rk); }
 function rackUp(d,i){ var m=d.build(); d.m=m; d.model=m.g; d.cylG=m.cyl; d.muzzle=m.muzzle; d.spin=0; d.ammo=d.cap; d.res=i===0?24:0; d.cart=0; d.owned=i===0||!!d.melee; m.g.visible=i===0; inner.add(m.g); d.long=d.pos===LONG; d.drawT=d.long?0.42:(i===3?0.32:0.22); d.pivot=m.guard?m.guard:d.melee?[0,0.02,0.02]:i===6?[0,0,0]:i===7?[0,-0.075,0.07]:[0,-0.075,0.04]; d.mass=m.mass||[0,0.02,-0.05]; }
 GUNS.forEach(rackUp);
 var gi=0, G=GUNS[0], fireCool=0, kickOff=0, swapT=0;
@@ -1309,7 +1327,7 @@ var mO=new THREE.Object3D();
 var tpNow=true, tp=true, tpDist=0, tpZoom=9, tpCam=null, tpInit=false, tpY=0, tpR=6; try{ if(localStorage.getItem('dg_view')==='fp')tp=false; }catch(e){} try{ var zv=+localStorage.getItem('dg_zoom'); if(zv>=4&&zv<=22)tpZoom=zv; }catch(e){}
 function zoomTP(d){ tpZoom=clamp(tpZoom+d,4,22); try{localStorage.setItem('dg_zoom',tpZoom);}catch(e){} }
 var li=-1, L=null, lCool=0, lRecoil=0, lReload=0, lAdd=0, lSlash=0, lDip=0, flashLT=0, zmode=false, FG=null;
-function dots(d,a){ var s=''; for(var i=0;i<d.cap;i++)s+=i<a?'•':'◦'; return s; }
+function dots(d,a){ var s=''; if(d.cap>20)return a+' / '+d.cap; for(var i=0;i<d.cap;i++)s+=i<a?'•':'◦'; return s; }
 function updLeft(){ $('leftAmmo').textContent=L?('Left: '+L.n+(L.melee?'':'  '+(lReload>0?'reloading':dots(L,L.ammo))+' +'+(infAmmo?'\u221e':L.res))):''; }
 var rig2=false, stashL=-1;      // the second holster, and the gun that waits in it while a long gun takes both hands
 function setLeft(i){ if(L){ inner.add(L.model); L.model.visible=false; lReload=0; if(RLL){ RLL=null; syncCh(L); } }
@@ -1383,6 +1401,7 @@ function gunFrame(dt){ var play=mode==='play'&&FORM==='man'&&!zmode&&!buildOn;
   var trig=(pad.trig||trigM||!!keys.KeyF)&&!TS.on; trigT=trig&&play&&hipT>0&&!gunUp()&&!DE.on?trigT+dt:0;
   fanHeld=play&&!L&&(!!keys.KeyV||trigT>0.24&&fannable()); if(!fanHeld){ fanLock=false; fanDry=false; }
   if((fanHeld||fanQ)&&play&&!fanLock)fanShot(); else fanQ=false;
+  if(trig&&play&&G.auto&&ammo>0&&fireCool<=0&&!holst&&holstP<=0.05&&reloading<=0&&swapT<=0&&!DE.on&&!WH.on&&!MT&&!CB&&duel.state!=='wait')shoot();
   if(!fanHeld&&fanT<=0&&fanN){ fanN=0; if(play&&ammo===0&&G.res>0&&reloading<=0&&onePistol())reload(); }
   if(hitT>0){ hitT-=dt; $('cross').lastChild.style.opacity=clamp(hitT*9,0,1); }
   crossT-=dt; if(crossT<=0){ crossT=0.05; var c=$('cross').style, show=mode==='play'&&!WH.on&&!scopeOn&&!INSPECTING(), s=spreadNow(G,fanHeld)*(L?1.5:1), px=holst&&!ads?9:clamp(Math.tan(s)/Math.tan(camera.fov*PI/360)*innerHeight/2,ads?1:3,70), hot=false;
@@ -1607,6 +1626,8 @@ function reloadAnim(){
     if(key!==RL.key){ RL.key=key; stage(key==='lever'?'lever down':key==='out'?'cylinder out':key==='in'?'fresh cylinder':'lever up'); if(key==='in'){ noise(0.07,0.2,400); tone(240,0.07,'sine',0.15); } else sfx.click(); }
     return; }
   if(G.capBall)capStep(G,RL,true);
+  else if(G.id===12){ var sn=Math.min(n||RL.add,Math.floor(t/(RL.total*0.84)*RL.add)+1); key=t<RL.total*0.84?'shell '+sn+'/'+RL.add:'rack it'; if(key!==RL.key){ RL.key=key; stage(key); if(key==='rack it'){ noise(0.05,0.22,1500,'bandpass'); noise(0.05,0.26,1050,'bandpass',0.14); } else { noise(0.04,0.14,900,'bandpass'); tone(700,0.02,'square',0.04,0.04); } } }
+  else if(G.id===11){ var cu=t/RL.total, co=cu<0.5?ease(cu/0.18):1-ease((cu-0.82)/0.14); m.cyl.position.set(-0.075*co,m.cy-0.03*co,0); m.ch.forEach(function(c,i){ var v=cu<0.30?true:cu>=0.42+i*0.05; c.cap.visible=v; c.ball.visible=cu<0.30?c.loaded:v; }); key=cu<0.18?'cylinder out':cu<0.42?'empties out':cu<0.82?'six in':'shut'; if(key!==RL.key){ RL.key=key; stage(key); noise(0.05,0.16,key==='shut'?800:2000,'bandpass'); if(key==='empties out')tone(2400,0.04,'triangle',0.05,0.08); } }
   else if(m.mag){ var mu=t/RL.total, dn=mu<0.5?ease((mu-0.08)/0.22):1-ease((mu-0.55)/0.25); m.mag.position.set(0,-0.26*dn,0.07*dn); m.mag.visible=dn<0.98; key=mu<0.5?'mag out':mu<0.8?'mag in':'slide'; if(key!==RL.key){ RL.key=key; stage(key==='mag out'?'magazine out':key==='mag in'?'fresh magazine':'slide forward'); if(key==='slide'){ noise(0.05,0.18,2100,'bandpass'); noise(0.05,0.16,1300,'bandpass',0.08); } else noise(0.04,0.2,key==='mag in'?1200:1600,'bandpass',key==='mag in'?0.18:0); } }
 }
 /* Loading by hand: half-cock; powder from the flask into every empty chamber; a ball in each, turned under the rammer and pressed home; then a cap on each nipple.
@@ -1705,7 +1726,7 @@ function reload(){ if(FORM!=='man')return; if(zmode||reloading>0||mode!=='play'|
     if(G.m.ch){ emp2=[]; G.m.ch.forEach(function(c,i){ if(!c.loaded)emp2.push(i); }); emp2=emp2.slice(0,add); if(!emp2.length){ countCh(G,ammo); G.m.ch.forEach(function(c,i){ if(!c.loaded)emp2.push(i); }); emp2=emp2.slice(0,add); } n2=emp2.length; if(!n2)return; }
     var tot={gate:0.3+n2*0.45+0.3,break:0.35+0.3+n2*0.13+0.4,lever:n2*0.3+0.6,block:1.3,double:1.35}[G.rk];
     reloading=tot; RL={t:0,total:tot,key:'',add:n2,n:n2,emp:emp2}; }
-  else { reloading=G.reload; RL={t:0,total:G.reload,key:'',add:add}; if(!G.swap&&!G.m.mag)sfx.reload(G.reload,G.cap); }
+  else { reloading=G.reload; RL={t:0,total:G.reload,key:'',add:add}; if(!G.swap&&!G.later)sfx.reload(G.reload,G.cap); }
   setAmmo(); }
 var slashT=0;
 /* ---------- throwing the knife: raise it with the aim button, let go with the trigger. He carries three, and they stay where they stick until he walks over and pulls them out ---------- */
@@ -1807,7 +1828,7 @@ function squint(f){ var dx=f.x-P.x, dz=f.z-P.z; snapYaw=Math.atan2(-dx,-dz); sna
 function fireOne(fan){ avU=Math.min(avU,0.10); var up=gunUp()&&!fan, tgt=up?(onHim()?null:bestFoe(closeCone)):bestFoe(hipCone); if(tgt&&tgt.d<CLOSE)tgt.sure=1; squareUp(up?0.6:fan?1.0:1.3); hipT=up?0:1.4; if(tgt)squint(tgt); else snapT=0;
   if(tgt&&!tpNow&&tgt.d<13)pullTo(tgt);                                       // through his own eyes, the view goes with the gun
   ammo--; setAmmo(); recoil=1; fireCool=fan?clamp(G.cool*0.38,0.115,0.21):!up&&onePistol()?Math.min(G.cool,0.22):G.cool; if(!up)lastHip=T; if(fan){ fanT=0.30; fanN=1; } flash.visible=true;
-  fireRays(G,muzzle,L?1.5:1,tgt,fan); bloom=Math.min(0.055,bloom+(fan?0.0085:up?0.012:0.008)); if(fan){ P.pitch=Math.min(1.2,P.pitch+0.007); noise(0.03,0.10,2100,'bandpass'); }
+  fireRays(G,muzzle,L?1.5:1,tgt,fan); bloom=Math.min(G.auto?0.030:0.055,bloom+(fan?0.0085:up?0.012:0.008)*(G.auto?0.4:1)); if(fan){ P.pitch=Math.min(1.2,P.pitch+0.007); noise(0.03,0.10,2100,'bandpass'); }
   if(ammo===0&&G.res>0&&!fan&&!fanHeld)reload();
   if(!up&&!hipTold&&!fan&&onePistol()){ hipTold=true; toast('From the hip: fast, and loose past a few paces. '+(pad.used?'L2 to aim.':'Right-click to aim.')+(fannable()?pad.used?' Keep tapping R2, or hold it, to fan the hammer.':' Keep clicking, or hold the button, to fan the hammer.':''),5.5); } }
 function shootLeft(){ if(FORM!=='man')return;
@@ -2488,7 +2509,7 @@ var wardOn=false; function wardSave(){ if(!wardOn)return; var pick=function(o){ 
 var avHandR=new THREE.Group(), avHandL=new THREE.Group(); avHandR.rotation.order=avHandL.rotation.order='YXZ'; avatar.userData.p.gripR.add(avHandR); avatar.userData.p.gripL.add(avHandL);
 var avGun=new THREE.Group(), avGunL=new THREE.Group(); avHandR.add(avGun); avHandL.add(avGunL);
 // the guns are modelled large for the view down the barrel; in a hand they come down to size, with the grip where the fist is
-function avModel(par,d){ par.clear(); par.userData.m=null; if(!d)return; var m=d.build(), k=d.long?0.94:d.melee?0.85:0.62; par.userData.m=m; m.g.scale.multiplyScalar(k); if(d.long)m.g.position.set(0,0.03*k,-0.14*k); else if(d.melee)m.g.position.set(0,0.05*k,-0.07*k); else m.g.position.set(0,0.115*k,-0.10*k); par.add(m.g); }
+function avModel(par,d){ par.clear(); par.userData.m=null; if(!d)return; var m=d.build(), k=d.long?0.94:d.melee?0.85:0.62; par.userData.m=m; m.g.scale.multiplyScalar(k); if(d.long)m.g.position.set(0,(d.off?d.off[0]:0.03)*k,(d.off?d.off[1]:-0.14)*k); else if(d.melee)m.g.position.set(0,0.05*k,-0.07*k); else m.g.position.set(0,0.115*k,-0.10*k); par.add(m.g); }
 /* ---------- where each gun lives when it is not in his hand: a holster on each hip, a sling across the back, a sheath behind the belt.
    avU runs from 0 (in the hand) to 1 (put away and the hand back at his side). In between the hand carries the gun over the holster, slides it down the leather and lets go; a draw is the same thing backwards. */
 var avU=0, avUL=1, avI=0, avLI=-1, sideI=0, longI=-1, avSide=new THREE.Group(), avLong=new THREE.Group(), avBlade=new THREE.Group(), seats={};
@@ -2575,7 +2596,7 @@ function avLoad(p,dt,by){ var on=loadR()||loadL(), wasL=LD.side==='L'; if(on)LD.
   if(R.cart&&ph!=='cap'&&R.key&&m.ch){ k=m.ch[R.emp[R.c]]; if((ph==='ball'||ph==='ram'&&u<0.74)&&k.ball.visible){ avPaperG.visible=true; if(avPaperG.parent!==m.cyl)m.cyl.add(avPaperG); avPaperG.position.set(k.cx*m.rc,k.sy*m.rc,k.ball.position.z+0.02); } }
   return w; }
 // every moving part of the real gun, copied to the one in his hand
-function twin(d,m){ var a=d.m; if(!a||!m)return; if(a.mag&&m.mag){ m.mag.position.copy(a.mag.position); m.mag.visible=a.mag.visible; } ['lev','plunger','hammer','hinge','gate','ejector','lever','cover','block'].forEach(function(n){ if(a[n]&&m[n]&&a[n].rotation){ m[n].rotation.copy(a[n].rotation); m[n].position.copy(a[n].position); } });
+function twin(d,m){ var a=d.m; if(!a||!m)return; if(a.mag&&m.mag){ m.mag.position.copy(a.mag.position); m.mag.visible=a.mag.visible; } ['lev','plunger','hammer','hinge','gate','ejector','lever','cover','block','slide','pump','bolt'].forEach(function(n){ if(a[n]&&m[n]&&a[n].rotation){ m[n].rotation.copy(a[n].rotation); m[n].position.copy(a[n].position); } });
   if(a.ch&&m.ch)for(var i=0;i<a.ch.length;i++){ var p=a.ch[i], q=m.ch[i]; q.ball.visible=p.ball.visible; q.cap.visible=p.cap.visible; q.ball.position.copy(p.ball.position); q.cap.position.copy(p.cap.position); }
   if(a.cyl&&m.cyl){ m.cyl.position.copy(a.cyl.position); m.cyl.visible=true; if(d.swap&&RL&&d===G){ m.cyl.position.x*=-1; var v=RL.t/RL.total; m.cyl.visible=!(v>0.42&&v<0.56); } } }
 function shownL(){ return L&&avLI===li&&avUL<0.75?L:null; } function shownG(){ return GUNS[avI]; }
@@ -5148,11 +5169,11 @@ var tintC=null; function tint(m){ var c=m.color||{r:0.5,g:0.5,b:0.5}, im=m.map&&
 function gunParcel(d){ var par=new THREE.Group(), P2=[], N2=[], C2=[], I2=[], v=new THREE.Vector3(), n3=new THREE.Matrix3(), k=0; avModel(par,d); par.updateMatrixWorld(true); par.traverse(function(q){ if(!q.isMesh||!q.visible||!q.geometry.attributes.position)return; for(var u=q.parent;u;u=u.parent)if(!u.visible)return; var g=q.geometry, p=g.attributes.position, n=g.attributes.normal, m=Array.isArray(q.material)?q.material[0]:q.material, c=tint(m), sp=m.specular?Math.max(m.specular.r,m.specular.g,m.specular.b):0, gl=Math.round(255*clamp(sp*0.9+(m.shininess||0)/400+(m.metalness||0)*0.7,0,0.95)), j, ix=g.index, vc=m.vertexColors&&g.attributes.color, fl=q.matrixWorld.determinant()<0; if(m.transparent&&m.opacity<0.3)return; n3.getNormalMatrix(q.matrixWorld);
     for(j=0;j<p.count;j++){ v.fromBufferAttribute(p,j).applyMatrix4(q.matrixWorld); P2.push(v.x,v.y,v.z); if(n)v.fromBufferAttribute(n,j).applyMatrix3(n3).normalize(); else v.set(0,1,0); if(!(v.lengthSq()>0.5))v.set(0,1,0); N2.push(Math.round(v.x*127),Math.round(v.y*127),Math.round(v.z*127),0); C2.push(Math.round(255*clamp(c.r*(vc?vc.getX(j):1),0,1)),Math.round(255*clamp(c.g*(vc?vc.getY(j):1),0,1)),Math.round(255*clamp(c.b*(vc?vc.getZ(j):1),0,1)),gl); }
     var cnt=ix?ix.count:p.count; for(j=0;j<cnt;j+=3){ var a=ix?ix.getX(j):j, b=ix?ix.getX(j+1):j+1, e=ix?ix.getX(j+2):j+2; if(m.side===THREE.BackSide!==fl){ var t=b; b=e; e=t; } I2.push(a+k,b+k,e+k); if(m.side===THREE.DoubleSide)I2.push(a+k,e+k,b+k); } k+=p.count; });
-  var s=d.long?0.94:d.melee?0.85:0.62, mz=Array.isArray(d.muzzle)?d.muzzle.slice():d.muzzle&&d.muzzle.isVector3?d.muzzle.toArray():d.muzzle&&d.muzzle.position?d.muzzle.position.toArray():[0,0.1,-0.6]; mz=[mz[0]*s,mz[1]*s,mz[2]*s]; if(d.long){ mz[1]+=0.03*s; mz[2]-=0.14*s; } else { mz[1]+=0.115*s; mz[2]-=0.10*s; }
+  var s=d.long?0.94:d.melee?0.85:0.62, mz=Array.isArray(d.muzzle)?d.muzzle.slice():d.muzzle&&d.muzzle.isVector3?d.muzzle.toArray():d.muzzle&&d.muzzle.position?d.muzzle.position.toArray():[0,0.1,-0.6]; mz=[mz[0]*s,mz[1]*s,mz[2]*s]; if(d.long){ mz[1]+=(d.off?d.off[0]:0.03)*s; mz[2]+=(d.off?d.off[1]:-0.14)*s; } else { mz[1]+=0.115*s; mz[2]-=0.10*s; }
   return {P:new Float32Array(P2),N:new Int8Array(N2),C:new Uint8Array(C2),I:new Uint32Array(I2),mz:mz}; }
-VOID=W.void=DGVoid(W,{belt:function(){ G.ammo=ammo; return {gi:gi,rig2:rig2,later:infAmmo?[]:GUNS.map(function(d,i){ return d.later?{i:i,ammo:d.ammo,res:d.res}:null; }).filter(Boolean),guns:GUNS.map(function(d,i){ return d.owned&&!d.melee?i:-1; }).filter(function(i){ return i>=0; })}; },arms:function(){ G.ammo=ammo; return {gi:gi,inf:!!infAmmo,rig2:rig2,out:!holst,guns:GUNS.map(function(d,i){ return !d.owned||d.melee&&KN.n<1&&i===9?null:{i:i,n:d.n,cap:d.cap,ammo:i===gi?ammo:d.ammo,res:d.res,cool:d.cool,kick:d.kick,spread:d.spread,smoke:d.smoke,vol:d.vol,pitch:d.pitch,reload:d.reload,long:!!d.long,melee:!!d.melee,pel:d.pellets||1,g:gunParcel(d)}; }).filter(function(q){ return q; })}; },
+VOID=W.void=DGVoid(W,{belt:function(){ G.ammo=ammo; return {gi:G.id||gi,rig2:rig2,later:infAmmo?[]:GUNS.map(function(d){ return d.later?{i:d.id,ammo:d.ammo,res:d.res}:null; }).filter(Boolean),guns:GUNS.map(function(d,i){ return d.owned&&!d.melee&&!d.later?i:-1; }).filter(function(i){ return i>=0; })}; },arms:function(){ G.ammo=ammo; return {gi:gi,inf:!!infAmmo,rig2:rig2,out:!holst,guns:GUNS.map(function(d,i){ return !d.owned||d.melee&&KN.n<1&&i===9?null:{i:i,n:d.n,cap:d.cap,ammo:i===gi?ammo:d.ammo,res:d.res,cool:d.cool,kick:d.kick,spread:d.spread,smoke:d.smoke,vol:d.vol,pitch:d.pitch,reload:d.reload,long:!!d.long,melee:!!d.melee,pel:d.pellets||1,g:gunParcel(d)}; }).filter(function(q){ return q; })}; },
   // what he found down there and climbed out with. The first time, it goes on the end of the rack
-  later:function(q){ var fresh=null; (Array.isArray(q)?q:[]).forEach(function(e){ var d=e&&LATER[e.i]; if(!d)return; if(!GUNS[e.i]){ if(e.i!==GUNS.length)return; GUNS.push(d); rackUp(d,e.i); d.owned=true; fresh=d; WH.el.forEach(function(x){ x.remove(); }); WH.el=[]; } d.ammo=clamp(e.ammo|0,0,d.cap); d.res=Math.max(0,e.res|0); if(d===G)ammo=d.ammo; }); setAmmo(); updLeft(); return fresh; },
+slot:slotOfId,later:function(q){ (Array.isArray(q)?q:[]).forEach(function(e){ if(!e||!LATER[e.i])return; var k=slotOfId(e.i), d=GUNS[k]; if(!d){ d=modern(e.i); if(!d)return; GUNS.push(d); rackUp(d,GUNS.length-1); d.owned=true; WH.el.forEach(function(x){ x.remove(); }); WH.el=[]; } d.ammo=clamp(e.ammo|0,0,d.cap); d.res=Math.max(0,e.res|0); if(d===G)ammo=d.ammo; }); setAmmo(); updLeft(); },
   armsBack:function(a){ if(!a||!a.guns)return; a.guns.forEach(function(q){ var d=GUNS[q.i]; if(!d||d.melee)return; d.ammo=clamp(q.ammo|0,0,d.cap); d.res=Math.max(0,q.res|0); }); reloading=0; RL=null; ammo=G.ammo; if(GUNS[a.gi]&&GUNS[a.gi].owned&&a.gi!==gi&&a.gi!==li)equip(a.gi); ammo=G.ammo; GUNS.forEach(function(d){ if(d.m&&d.m.ch){ var n=d===G?ammo:d.ammo; d.m.ch.forEach(function(c,j){ c.loaded=j<n; }); syncCh(d); } }); setAmmo(); },
   climb:function(h){ MT=null; mount=h; mountK=1; h.come=0; h.follow=false; h.mv=0; h.rear=null; h.rx=0; h.sway=0; },
   free:function(){ return !mount&&handsFree(); },mounting:function(){ return !!MT; },
@@ -5317,7 +5338,7 @@ function frame(now){
     $('meterFill').style.width=(dk*10)+'%'; $('drunkLbl').textContent=dk<0.4?'Sober':dk<2.5?'Whistle wetted':dk<5?'Tipsy':dk<7.5?'Drunk':'Seein\' double';
     // --- gun
     if(reloading>0){ reloading-=dt; if(RL){ RL.t+=dt; reloadAnim(); } if(reloading<=0)finishReload(); }
-    if(fireCool>0)fireCool-=dt; if(swapT>0)swapT-=dt; kickOff*=Math.exp(-5*dt);
+    if(fireCool>0)fireCool-=dt; if(G.later)laterStep(); if(swapT>0)swapT-=dt; kickOff*=Math.exp(-5*dt);
     var special=G.capBall||G.swap||!!G.rk, poseTgt=0; if(RL&&special&&reloading>0.22)poseTgt=1;
     poseP+=(poseTgt-poseP)*Math.min(1,dt*8);
     if(inspT>0){ inspT-=dt; if(inspT<=0||reloading>0||holst||spinT>0||mode!=='play')endInspect(); }
@@ -5386,5 +5407,6 @@ airSnap=true; updateSky(0); SCN.first(); resize(); SCN.load(P.x,P.z); SCN.clouds
 setAmmo(); requestAnimationFrame(frame);
 })();
 </script>
+<script src="blackout/js/11b-modern.js"></script>
 </body>
 </html>
