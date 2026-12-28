@@ -33,7 +33,11 @@
     Sound.start(); VC.applySettings('music'); VC.applySettings('world'); const s = VC.Save; $('#title').classList.add('gone'); setTimeout(() => $('#title').hidden = true, 950); $('#hud').classList.add('on'); if (small) { In.touch = true; document.body.classList.add('touch'); } demo = 2; Foes.forget(); Foes.still = false; Pl.film = null; U.uFOn.value = 0; In.on = true; if (!In.pad) In.lock && In.lock(); $('#view').focus({ preventScroll: true });
     VC.Hole.arrive();
   }
-  for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { if (Sound.on && Sound.A && Sound.A.state === 'suspended' && !document.hidden) Sound.A.resume(); });
+  // Safari, and any browser told to be strict, keeps a frame silent until it has had a key, a click or a tap of its own. A controller does not count, so say so
+  const quiet = () => Sound.on && Sound.A && Sound.A.state !== 'running' && Sound.A.state !== 'closed' && !document.hidden;
+  for (const e of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, () => { if (quiet()) Sound.A.resume().catch(() => { }); }, true);
+  const hush = document.createElement('div'); hush.setAttribute('role', 'status'); hush.style.cssText = 'position:fixed;left:50%;top:12vh;transform:translateX(-50%);z-index:70;max-width:86vw;padding:.7em 1.2em;border-radius:.6em;background:rgba(6,13,16,.88);color:#e8eef6;font:600 17px Jost,system-ui,sans-serif;text-align:center;pointer-events:none'; hush.hidden = true; document.body.append(hush);
+  let mum = 0; setInterval(() => { mum = VC.awake && quiet() ? mum + 1 : 0; const show = mum > 3; if (hush.hidden === show) { hush.hidden = !show; hush.textContent = show ? (small ? 'Your browser is holding the sound back. Tap the screen once to hear the city.' : 'Your browser is holding the sound back. Click once or press any key on the keyboard to hear the city.') : ''; } }, 500);
   go.addEventListener('click', start); $('#again').addEventListener('click', e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Lose everything? Press again'; return; } const set = VC.Save.set; VC.Save = blank(); VC.Save.set = set; VC.save = () => { }; try { localStorage.setItem(KEY, JSON.stringify(VC.Save)); } catch (e) { } location.reload(); });
 
   /* ---- the night ---- */

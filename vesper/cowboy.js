@@ -102,6 +102,7 @@ var relay=null, pads0=navigator.getGamepads&&navigator.getGamepads.bind(navigato
 addEventListener('message',function(e){ var m=e.data; if(e.source!==parent||!m||m.to!=='vesper')return; if(m.t==='go')go(); else if(m.t==='arms'&&OUT.arms)OUT.arms(m.arms); else if(m.t==='pad'){ relay=m.pad; hands=relay?1:0; } });
 // a frame inside a page is not always told about the controller, so the game outside passes it along
 try{ navigator.getGamepads=function(){ var L=[]; try{ L=pads0?[].slice.call(pads0()).filter(function(p){ return p&&p.connected; }):[]; }catch(e){} return L.length||!relay?L:[relay]; }; }catch(e){}
-['pointerdown','keydown'].forEach(function(k){ addEventListener(k,function(){ var a=VC.Sound&&VC.Sound.A; if(a&&a.state==='suspended')a.resume(); },true); });
+// Safari calls a held-back frame 'interrupted', not 'suspended'
+['pointerdown','pointerup','touchend','click','keydown'].forEach(function(k){ addEventListener(k,function(){ var a=VC.Sound&&VC.Sound.A; if(a&&a.state!=='running'&&a.state!=='closed'&&!document.hidden)a.resume().catch(function(){}); },true); });
 say({t:'load',p:0});
 })();
