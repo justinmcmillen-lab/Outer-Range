@@ -1277,7 +1277,25 @@ var GUNS=[
   desc:'A heavy clip-point fighting knife with a brass crossguard and a stag handle. Silent, never needs loading. Cut with it up close, or raise it with the aim button and throw it. Thrown knives stay where they stick till you fetch them.',
   hist:'Named for Jim Bowie, who made it famous at the Sandbar Fight of 1827. He died at the Alamo in 1836.',build:buildKnife}
 ];
-GUNS.forEach(function(d,i){ var m=d.build(); d.m=m; d.model=m.g; d.cylG=m.cyl; d.muzzle=m.muzzle; d.spin=0; d.ammo=d.cap; d.res=i===0?24:0; d.cart=0; d.owned=i===0||!!d.melee; m.g.visible=i===0; inner.add(m.g); d.long=d.pos===LONG; d.drawT=d.long?0.42:(i===3?0.32:0.22); d.pivot=m.guard?m.guard:d.melee?[0,0.02,0.02]:i===6?[0,0,0]:i===7?[0,-0.075,0.07]:[0,-0.075,0.04]; d.mass=m.mass||[0,0.02,-0.05]; });
+/* ---------- brought home from the other end of the hole ----------
+   What the police left in Blackout, by its number there (see blackout/js/11b-modern.js, where the shape comes from). It is not in GUNS, so not in the store or on the dead,
+   until the day he climbs out of the hole with it. Nobody here sells what it eats: the cartridges are whatever he carried back */
+function buildNine(){
+  var g=new THREE.Group(), y=0.034, sl=new THREE.Group(), mg=new THREE.Group(), i, s, poly=metal(0x1b1c1f,false,30,0x2a2c30), st=metal(0x2b2d32,false,80,0x6a7078), dk=M.dark, dot=new THREE.MeshBasicMaterial({color:0x7dff9a}); g.add(sl); g.add(mg);
+  prof([[-0.128,0.010],[-0.128,0.050],[-0.118,0.060],[0.186,0.060],[0.194,0.052],[0.194,0.010]],0.044,st,sl,0,0.003); for(i=0;i<7;i++)for(s=-1;s<2;s+=2)box(0.0016,0.036,0.0045,dk,s*0.0225,0.034,0.112-i*0.010,sl);
+  box(0.030,0.003,0.056,dk,0.004,0.0605,-0.010,sl); box(0.0016,0.022,0.056,dk,0.0224,0.046,-0.010,sl); tube(0.0125,0.016,st,0,y,-0.198,sl,16); tube(0.0082,0.002,dk,0,y,-0.2065,sl,12);
+  box(0.004,0.009,0.010,st,0,0.066,-0.180,sl); box(0.0035,0.004,0.002,dot,0,0.067,-0.1745,sl); box(0.026,0.009,0.010,st,0,0.066,0.116,sl); for(s=-1;s<2;s+=2)box(0.0035,0.004,0.002,dot,s*0.008,0.067,0.1215,sl);
+  prof([[-0.122,0.009],[0.158,0.009],[0.158,-0.012],[0.030,-0.016],[0.018,-0.024],[-0.112,-0.022],[-0.140,0.002]],0.040,poly,g,0,0.003); for(i=0;i<4;i++)box(0.034,0.005,0.008,poly,0,-0.016,-0.070-i*0.020,g);
+  ring(0,-0.046,0.044,0.031,0.0075,0.014,poly,g); prof([[0.002,-0.018],[0.006,-0.040],[-0.002,-0.058],[-0.008,-0.056],[-0.003,-0.040],[-0.008,-0.018]],0.007,st,g,0,0.0008);
+  prof([[-0.040,-0.012],[-0.052,-0.0975],[-0.070,-0.202],[-0.142,-0.206],[-0.128,-0.107],[-0.112,-0.022],[-0.110,-0.012]],0.043,poly,g,0,0.005);
+  prof([[-0.052,-0.02],[-0.080,-0.190],[-0.136,-0.196],[-0.104,-0.02]],0.026,st,mg,0,0.001); prof([[-0.072,-0.200],[-0.072,-0.212],[-0.146,-0.220],[-0.146,-0.206]],0.042,poly,mg,0,0.003);
+  return {g:g,cyl:null,mag:mg,guard:[0,-0.044,0.004],mass:[0,0.005,-0.02],muzzle:[0,y,-0.215]};
+}
+var LATER={10:{n:'Police 9 mm',later:true,year:2106,cal:'9 mm',cap:17,reload:1.25,cool:0.16,kick:0.018,spread:0.0045,smoke:1,vol:0.95,pitch:1.35,price:0,pos:HAND,
+  desc:'Seventeen shots in a box that slides up into the grip. No hammer to cock, no powder to pour, hardly any smoke.',
+  hist:'Left behind by the Vesper City police on the night the lights went out. Every gunsmith you show it to goes quiet and hands it back.',build:buildNine}};
+function rackUp(d,i){ var m=d.build(); d.m=m; d.model=m.g; d.cylG=m.cyl; d.muzzle=m.muzzle; d.spin=0; d.ammo=d.cap; d.res=i===0?24:0; d.cart=0; d.owned=i===0||!!d.melee; m.g.visible=i===0; inner.add(m.g); d.long=d.pos===LONG; d.drawT=d.long?0.42:(i===3?0.32:0.22); d.pivot=m.guard?m.guard:d.melee?[0,0.02,0.02]:i===6?[0,0,0]:i===7?[0,-0.075,0.07]:[0,-0.075,0.04]; d.mass=m.mass||[0,0.02,-0.05]; }
+GUNS.forEach(rackUp);
 var gi=0, G=GUNS[0], fireCool=0, kickOff=0, swapT=0;
 muzzle.position.fromArray(G.muzzle); flash.position.fromArray(G.muzzle); gun.position.fromArray(G.pos);
 spinG.position.fromArray(G.pivot); inner.position.set(-G.pivot[0],-G.pivot[1],-G.pivot[2]);
@@ -1301,7 +1319,7 @@ function cycleLeft(){ if(FORM!=='man')return; if(mode!=='play'||zmode)return; if
   for(var k=li+1;k<GUNS.length;k++){ var d=GUNS[k]; if(d.owned&&!d.long&&k!==gi){ setLeft(k); toast(d.n+' in your left hand. Right-click (or V) fires it; X changes it.',3.5); return; } }
   if(L){ setLeft(-1); toast('Left hand empty.',1.5); } else toast('You need a second one-handed weapon for your left hand — buy one, or take one off a dead man.',4); }
 function countCh(d,n){ if(d.m.ch)d.m.ch.forEach(function(c,i){ c.loaded=i<n; }); }
-function reloadLeft(){ if(!L||L.melee||lReload>0||L.ammo>=L.cap||L.res<=0)return; lAdd=Math.min(L.cap-L.ammo,L.res); lCart=!!(L.capBall&&L.cart>0); if(lCart)lAdd=Math.min(lAdd,L.cart); RLL=null; if(L.capBall){ var em=empties(L,L.ammo,lAdd); if(!em.length)return; lAdd=em.length; RLL=capPlan(L,em,lCart); } lReload=RLL?RLL.total:L.reload; if(!L.capBall)sfx.reload(L.reload,L.cap); updLeft(); }
+function reloadLeft(){ if(!L||L.melee||lReload>0||L.ammo>=L.cap||L.res<=0)return; lAdd=Math.min(L.cap-L.ammo,L.res); lCart=!!(L.capBall&&L.cart>0); if(lCart)lAdd=Math.min(lAdd,L.cart); RLL=null; if(L.capBall){ var em=empties(L,L.ammo,lAdd); if(!em.length)return; lAdd=em.length; RLL=capPlan(L,em,lCart); } lReload=RLL?RLL.total:L.reload; if(!L.capBall)sfx.reload(L.reload,L.later?2:L.cap); updLeft(); }
 var lCart=false, RLL=null;
 function cutLeft(){ if(!RLL||lReload<=0)return; var n=clamp(Math.floor((RLL.t-RLL.tC)/RLL.Tk+0.2),0,RLL.n); if(n>0){ lAdd=n; finishLeft(); } else { lReload=0; RLL=null; syncCh(L); updLeft(); } }
 function finishLeft(){ lReload=0; RLL=null; L.ammo+=lAdd; if(!infAmmo)L.res-=lAdd; if(lCart)L.cart=Math.max(0,L.cart-lAdd); countCh(L,L.ammo); syncCh(L); L.spin=Math.round(L.spin/(PI/3))*(PI/3); tone(500,0.06,'square',0.1); updLeft(); }
@@ -1322,7 +1340,7 @@ function toggleAim(){ if(FORM!=='man')return; setAim(!aim); }
    Fire without aiming and he shoots from the hip: quicker, wilder, and drawn to whatever is about to get him. Fanning (L1, V) slaps the hammer as fast as a palm can. */
 var trigT=0, trigM=false, lastHip=-9, ads=false, adsP=0, aimT0=-9, aimWas=false, bloom=0, fanHeld=false, fanQ=false, fanLock=false, fanDry=false, fanT=0, fanN=0, fireBuf=0, hipT=0, snapT=0, snapYaw=0, snapPitch=0, pull={t:0,yaw:0,pitch:0}, hitT=0, hipTold=false, aimTold2=false, crossT=0, crossHot=false, spinSide='B', drawFlip=false;
 function gunUp(){ return G.sights?aim:ads; }
-function onePistol(){ return !L&&!G.long&&!G.melee; }
+function onePistol(){ return !L&&!G.long&&!G.melee; } function fannable(){ return onePistol()&&!G.later; }
 function aimYaw(){ return snapT>0&&tpNow?snapYaw:P.yaw; } function aimPitch(){ return snapT>0&&tpNow?snapPitch:P.pitch; }
 function aimPress(){ if(MT||CB||FORM!=='man'||mode!=='play'||zmode||buildOn)return; if(L){ aimWas=true; shootLeft(); return; } if(duel.state==='wait'){ aimWas=true; return; }      // keep your hand off it till the bell
   aimT0=T; aimWas=true;
@@ -1363,7 +1381,7 @@ function gunFrame(dt){ var play=mode==='play'&&FORM==='man'&&!zmode&&!buildOn;
   if(keys.KeyQ&&WH.down>=0&&!pad.used){ WH.down+=dt; if(WH.down>0.22)whOpen(); } if(WH.on&&!play)whClose(false);
   if(fireBuf>0){ if(T>fireBuf||!play)fireBuf=0; else if(fireCool<=0){ fireBuf=0; shoot(); } }
   var trig=(pad.trig||trigM||!!keys.KeyF)&&!TS.on; trigT=trig&&play&&hipT>0&&!gunUp()&&!DE.on?trigT+dt:0;
-  fanHeld=play&&!L&&(!!keys.KeyV||trigT>0.24&&onePistol()); if(!fanHeld){ fanLock=false; fanDry=false; }
+  fanHeld=play&&!L&&(!!keys.KeyV||trigT>0.24&&fannable()); if(!fanHeld){ fanLock=false; fanDry=false; }
   if((fanHeld||fanQ)&&play&&!fanLock)fanShot(); else fanQ=false;
   if(!fanHeld&&fanT<=0&&fanN){ fanN=0; if(play&&ammo===0&&G.res>0&&reloading<=0&&onePistol())reload(); }
   if(hitT>0){ hitT-=dt; $('cross').lastChild.style.opacity=clamp(hitT*9,0,1); }
@@ -1408,7 +1426,7 @@ function whClose(take){ if(!WH.on)return; WH.on=false; $('wheel').style.display=
 var tapAt=-9;
 function holsterTap(){ if(FORM!=='man'||mode!=='play'||zmode||duel.state==='wait')return; var quick=last-tapAt<340; tapAt=last; if(quick&&holst&&!G.long&&!G.melee){ setHolst(false); holstP=0; spinGun(3,true); tapAt=-9; return; } ads=false; toggleHolst(); }      // twice, quickly: it goes home spinning
 function fanShot(){ if(duel.state==='wait'){ fanLock=true; fanQ=false; duelFoul(); return; }
-  if(!onePistol()){ if(fanQ)toast(G.melee?'Nothing to fan on a knife.':'No hammer to fan on that one. Fanning wants a single six-gun.',2); fanQ=false; fanLock=true; return; }
+  if(!fannable()){ if(fanQ)toast(G.melee?'Nothing to fan on a knife.':'No hammer to fan on that one. Fanning wants a single six-gun.',2); fanQ=false; fanLock=true; return; }
   if(holst){ setHolst(false); return; } if(holstP>0.05||fireCool>0||swapT>0)return; if(!cutSpin())return; if(reloading>0&&!cutReload()){ if(!fanDry){ fanDry=true; sfx.click(); } fanQ=false; return; }
   if(ammo<=0&&fanQ&&(G.res<=0||bestFoe(function(d){ return d<3.4?2.3:0; }))){ fanQ=false; shoot(); return; }
   if(ammo<=0){ fanQ=false; if(!fanDry){ fanDry=true; sfx.click(); if(G.res<=0)noAmmo(G); } return; }
@@ -1532,7 +1550,7 @@ function finishReload(){ var add=RL?RL.add||0:0; reloading=0; if(RL&&RL.emp)RL.e
   ammo=Math.min(G.cap,ammo+add); if(!infAmmo)G.res=Math.max(0,G.res-add); if(RL&&RL.cart)G.cart=Math.max(0,G.cart-add); if(!RL||!RL.emp)countCh(G,ammo); RL=null; syncCh(G); G.spin=Math.round(G.spin/(PI/3))*(PI/3); setAmmo(); }
 function stage(t){ $('bullets').textContent=t; }
 var GATE_A=-PI/6;
-function resetParts(m){ if(m.gate){ m.gate.rotation.set(0,0,0); } if(m.ejector)m.ejector.position.z=m.ej0; if(m.hinge)m.hinge.rotation.x=0; if(m.star)m.star.position.z=m.cl/2+0.001;
+function resetParts(m){ if(m.mag)m.mag.position.set(0,0,0); if(m.gate){ m.gate.rotation.set(0,0,0); } if(m.ejector)m.ejector.position.z=m.ej0; if(m.hinge)m.hinge.rotation.x=0; if(m.star)m.star.position.z=m.cl/2+0.001;
   if(m.lever)m.lever.rotation.x=0; if(m.block)m.block.position.y=0; if(m.round)m.round.visible=false; if(m.cover)m.cover.position.z=0.04;
   if(m.shells)m.shells.forEach(function(sh){ sh.position.set(sh.position.x,0.012,-0.048); sh.visible=true; });
   if(m.hammers)m.hammers.forEach(function(h){ h.rotation.x=0.5; }); if(m.hammer)m.hammer.rotation.x=0.5; }
@@ -1589,6 +1607,7 @@ function reloadAnim(){
     if(key!==RL.key){ RL.key=key; stage(key==='lever'?'lever down':key==='out'?'cylinder out':key==='in'?'fresh cylinder':'lever up'); if(key==='in'){ noise(0.07,0.2,400); tone(240,0.07,'sine',0.15); } else sfx.click(); }
     return; }
   if(G.capBall)capStep(G,RL,true);
+  else if(m.mag){ var mu=t/RL.total, dn=mu<0.5?ease((mu-0.08)/0.22):1-ease((mu-0.55)/0.25); m.mag.position.set(0,-0.26*dn,0.07*dn); m.mag.visible=dn<0.98; key=mu<0.5?'mag out':mu<0.8?'mag in':'slide'; if(key!==RL.key){ RL.key=key; stage(key==='mag out'?'magazine out':key==='mag in'?'fresh magazine':'slide forward'); if(key==='slide'){ noise(0.05,0.18,2100,'bandpass'); noise(0.05,0.16,1300,'bandpass',0.08); } else noise(0.04,0.2,key==='mag in'?1200:1600,'bandpass',key==='mag in'?0.18:0); } }
 }
 /* Loading by hand: half-cock; powder from the flask into every empty chamber; a ball in each, turned under the rammer and pressed home; then a cap on each nipple.
    Paper cartridges carry their own powder, so the flask stays on the belt. */
@@ -1673,7 +1692,7 @@ function setMoney(d){ money=Math.max(0,money+d); $('money').textContent='$'+mone
 function setAmmo(){ if(G.melee){ $('bullets').textContent=knifeWord(); return; } $('bullets').textContent=reloading>0?'reloading':dots(G,ammo)+' +'+(infAmmo?'\u221e':G.res)+(G.capBall&&G.cart?' ('+G.cart+' paper)':''); }
 var toastT=0, toastAt=-9; function toast(t,d){ var e=$('toast'); e.textContent=t; e.style.opacity=1; toastT=d||3.5; toastAt=T; }
 function banner(t){ var e=$('banner'); if(t){e.textContent=t;e.style.display='block';}else e.style.display='none'; }
-function noAmmo(d){ sfx.click(); toast('No more '+d.cal.split(' ')[0].replace(',','')+' for the '+d.n+'. The General Store sells it — or draw the knife (0).',3.5); }
+function noAmmo(d){ sfx.click(); if(d.later){ toast('No more cartridges for the '+d.n+', and nobody will make any for a good while yet. There are more where it came from.',4.5); return; } toast('No more '+d.cal.split(' ')[0].replace(',','')+' for the '+d.n+'. The General Store sells it — or draw the knife (0).',3.5); }
 function reload(){ if(FORM!=='man')return; if(zmode||reloading>0||mode!=='play'||spinT>0)return; if(inspT>0){ endInspect(); return; }
   if(L)reloadLeft();
   if(G.melee||ammo>=G.cap){ if(lReload<=0)inspect(); return; }
@@ -1686,7 +1705,7 @@ function reload(){ if(FORM!=='man')return; if(zmode||reloading>0||mode!=='play'|
     if(G.m.ch){ emp2=[]; G.m.ch.forEach(function(c,i){ if(!c.loaded)emp2.push(i); }); emp2=emp2.slice(0,add); if(!emp2.length){ countCh(G,ammo); G.m.ch.forEach(function(c,i){ if(!c.loaded)emp2.push(i); }); emp2=emp2.slice(0,add); } n2=emp2.length; if(!n2)return; }
     var tot={gate:0.3+n2*0.45+0.3,break:0.35+0.3+n2*0.13+0.4,lever:n2*0.3+0.6,block:1.3,double:1.35}[G.rk];
     reloading=tot; RL={t:0,total:tot,key:'',add:n2,n:n2,emp:emp2}; }
-  else { reloading=G.reload; RL={t:0,total:G.reload,key:'',add:add}; if(!G.swap)sfx.reload(G.reload,G.cap); }
+  else { reloading=G.reload; RL={t:0,total:G.reload,key:'',add:add}; if(!G.swap&&!G.m.mag)sfx.reload(G.reload,G.cap); }
   setAmmo(); }
 var slashT=0;
 /* ---------- throwing the knife: raise it with the aim button, let go with the trigger. He carries three, and they stay where they stick until he walks over and pulls them out ---------- */
@@ -1783,14 +1802,14 @@ function shoot(){ if(MT||CB)return;
   if(DE.on&&!G.melee&&(DE.run||deGo()))return;
   if(G.melee){ if(ads&&!L){ throwKnife(); return; } var kf=bestFoe(function(d){ return d<3.2?2.3:0; }); if(kf)squint(kf); squareUp(0.8); fireCool=G.cool; slashT=0.3; slash(G,kf); return; }
   if(ammo<=0){ if(G.res>0){ sfx.click(); reload(); } else noAmmo(G); return; }
-  fireOne(onePistol()&&!gunUp()&&!DE.on&&T-lastHip<0.42); }
+  fireOne(fannable()&&!gunUp()&&!DE.on&&T-lastHip<0.42); }
 function squint(f){ var dx=f.x-P.x, dz=f.z-P.z; snapYaw=Math.atan2(-dx,-dz); snapPitch=Math.atan2(f.y-(P.y+(mount?2.35:1.2)),Math.hypot(dx,dz)); snapT=0.55; }
 function fireOne(fan){ avU=Math.min(avU,0.10); var up=gunUp()&&!fan, tgt=up?(onHim()?null:bestFoe(closeCone)):bestFoe(hipCone); if(tgt&&tgt.d<CLOSE)tgt.sure=1; squareUp(up?0.6:fan?1.0:1.3); hipT=up?0:1.4; if(tgt)squint(tgt); else snapT=0;
   if(tgt&&!tpNow&&tgt.d<13)pullTo(tgt);                                       // through his own eyes, the view goes with the gun
   ammo--; setAmmo(); recoil=1; fireCool=fan?clamp(G.cool*0.38,0.115,0.21):!up&&onePistol()?Math.min(G.cool,0.22):G.cool; if(!up)lastHip=T; if(fan){ fanT=0.30; fanN=1; } flash.visible=true;
   fireRays(G,muzzle,L?1.5:1,tgt,fan); bloom=Math.min(0.055,bloom+(fan?0.0085:up?0.012:0.008)); if(fan){ P.pitch=Math.min(1.2,P.pitch+0.007); noise(0.03,0.10,2100,'bandpass'); }
   if(ammo===0&&G.res>0&&!fan&&!fanHeld)reload();
-  if(!up&&!hipTold&&!fan&&onePistol()){ hipTold=true; toast('From the hip: fast, and loose past a few paces. '+(pad.used?'L2 to aim. Keep tapping R2, or hold it, to fan the hammer.':'Right-click to aim. Keep clicking, or hold the button, to fan the hammer.'),5.5); } }
+  if(!up&&!hipTold&&!fan&&onePistol()){ hipTold=true; toast('From the hip: fast, and loose past a few paces. '+(pad.used?'L2 to aim.':'Right-click to aim.')+(fannable()?pad.used?' Keep tapping R2, or hold it, to fan the hammer.':' Keep clicking, or hold the button, to fan the hammer.':''),5.5); } }
 function shootLeft(){ if(FORM!=='man')return;
   if(!started||mode!=='play'||zmode||!L)return;
   if(duel.state==='wait'){ duelFoul(); return; }
@@ -2292,7 +2311,7 @@ var MENU=null;   // any other counter in the country: {title, rows() -> [{n,s,r,
 function renderMenu(){ var h='', L=MENU.rows(); shopI=Math.min(shopI,L.length-1); L.forEach(function(q,i){ h+='<div class="row'+(i===shopI?' sel':'')+'" data-i="'+i+'" style="'+(q.off?'opacity:.55':'')+'"><div><b>'+(i<9?(i+1)+' · ':'')+q.n+'</b>'+(q.s?'<small>'+q.s+'</small>':'')+'</div><span>'+(q.r||'')+'</span></div>'; }); $('shopTitle').textContent=typeof MENU.title==='function'?MENU.title():MENU.title; $('shopList').innerHTML=h; $('shopHelp').textContent=(MENU.help?MENU.help+' · ':'')+(pad.used?'D-pad ↑ ↓ choose · ✕ take it · ○ leave':'Press a number or click · E to leave'); }
 function openMenu(m){ fitEnd(); setAim(false); MENU=m; shopTab='menu'; mode='shop'; shopI=m.at||0; P.vx=P.vz=0; if(m.face){ FT.on=true; FT.camp=false; FT.first=true; FT.k=0; setHolst(true); document.body.classList.add('fitting'); showHat(15); fitStand(); } renderMenu(); $('shop').style.display='block'; try{ if(document.exitPointerLock)document.exitPointerLock(); }catch(e){} }
 function renderShop(){ if(shopTab==='menu'){ renderMenu(); return; } if(shopTab==='hats'||shopTab==='fit'){ renderHats(); return; } var h=''; GUNS.forEach(function(g,i){ var st=g.owned?((i===gi?'In hand':i===li?'Left hand':'Owned')+(g.melee?'':' · '+(infAmmo?'\u221e':g.res)+' spare')):'$'+g.price;
-    h+='<div class="row'+(i===shopI?' sel':'')+'" data-i="'+i+'"><div><b>'+((i+1)%10)+' · '+g.n+'</b><i>'+g.year+' · '+g.cal+' · '+(g.melee?'silent':g.cap+' shots')+'</i><small>'+g.desc+'</small></div><span>'+st+'</span></div>'; });
+    h+='<div class="row'+(i===shopI?' sel':'')+'" data-i="'+i+'"><div><b>'+(g.later?'':((i+1)%10)+' · ')+g.n+'</b><i>'+g.year+' · '+g.cal+' · '+(g.melee?'silent':g.cap+' shots')+'</i><small>'+g.desc+'</small></div><span>'+st+'</span></div>'; });
   h+='<div class="row'+(shopI===GUNS.length?' sel':'')+'" data-i="'+GUNS.length+'"><div><b>Second holster</b><i>saddle leather · worn on the left hip</i><small>Matches the one you have. With it you can carry two one-handed guns, one on each hip, and draw them together.</small></div><span>'+(rig2?'Wearing':'$'+RIG2_PRICE)+'</span></div>';
   $('shopList').innerHTML=h; $('shopHelp').textContent=pad.used?'D-pad ↑ ↓ choose · ✕ buy or take in hand; ✕ again for a $2 box of ammunition · ○ leave':'Press 1–9 and 0 (or click) to buy or take in hand; pick the gun in your hand again for a $2 box of ammunition · E to leave'; }
 function openShop(){ fitEnd(); setAim(false); shopTab='guns'; $('shopTitle').textContent='General Store · Gun Rack'; mode='shop'; shopI=gi; P.vx=P.vz=0; renderShop(); $('shop').style.display='block'; try{ if(document.exitPointerLock)document.exitPointerLock(); }catch(e){} }
@@ -2304,8 +2323,9 @@ function shopSel(d){ var n=shopTab==='menu'?MENU.rows().length:shopTab==='hats'|
 function shopAct(i){ if(mode!=='shop')return; if(shopTab==='menu'){ if(i<0||i>=MENU.rows().length)return; shopI=i; MENU.act(i); if(mode==='shop'&&shopTab==='menu')renderMenu(); return; } if(shopTab==='hats'||shopTab==='fit'){ hatAct(i); return; } if(i===GUNS.length){ buyRig(); return; } var g=GUNS[i]; if(!g)return; shopI=i;
   var bx=g.pellets?8:g.cap===15?15:12;
   if(g.owned&&g.melee&&(i===gi||KN.n<1)){ if(KN.n>=6)toast('Storekeeper: "Six is all a belt will hold."',2.5); else if(money>=2){ setMoney(-2); KN.n++; setAmmo(); toast('Another knife for the belt. '+knifeWord()+' on you. (−$2)',2.5); } else { sfx.bad(); toast('Storekeeper: "Two dollars. Cash."',2.5); } }
+  else if(g.later&&(i===gi||i===li)){ sfx.bad(); toast('Storekeeper turns a cartridge over twice. "I do not know what this is, and I do not have a box of it."',4); }
   else if(g.owned&&(i===gi||i===li)&&!g.melee){ if(money>=2){ setMoney(-2); g.res+=bx; setAmmo(); updLeft(); toast('A box of '+bx+' for the '+g.n+'. (−$2)',2.5); } else { sfx.bad(); toast('Storekeeper: "Two dollars a box. Cash."',2.5); } }
-  else if(g.owned){ equip(i); toast(g.n+' in hand.'+(g.melee?' Pick it again to buy another to throw.':' Pick it again to buy ammunition.'),2.5); }
+  else if(g.owned){ equip(i); toast(g.n+' in hand.'+(g.later?'':g.melee?' Pick it again to buy another to throw.':' Pick it again to buy ammunition.'),2.5); }
   else if(money>=g.price){ setMoney(-g.price); g.owned=true; g.res+=bx; equip(i); toast('Storekeeper: "'+g.n+'. She\'s a fine piece, and I\'ll throw in a box of '+bx+'." (−$'+g.price+')',4); }
   else { sfx.bad(); toast('Storekeeper: "That one\'s $'+g.price+'. Come back when you\'ve got it."',3); }
   renderShop(); }
@@ -2322,14 +2342,14 @@ var loot=[]; (function(){ var ring=new THREE.MeshBasicMaterial({color:0xffd76a,t
     g.visible=false; scene.add(g); loot.push({g:g,sp:sp,pg:pg,gg:gg,hg:hg,on:false,t:0,gun:-1,hat:-1,n:0,to:0}); } })();
 function dropLoot(x,z){
   var r=R(), slot=null, i; if(r>0.55)return; for(i=0;i<loot.length;i++){ if(!loot[i].on){ slot=loot[i]; break; } } if(!slot)return;
-  var un=[], own=[]; GUNS.forEach(function(d,k){ if(d.melee)return; (d.owned?own:un).push(k); });
+  var un=[], own=[]; GUNS.forEach(function(d,k){ if(d.melee||d.later)return; (d.owned?own:un).push(k); });
   var uh=[]; hatOwned.forEach(function(o,k){ if(!o){ uh.push(k); if(HATS[k].price<0){ uh.push(k); uh.push(k); } } });   // the not-for-sale hats turn up most
   slot.hat=-1;
   slot.fit=-1; var uf=[]; fitOwned.forEach(function(o,k){ if(!o&&FITS[k].price===-1)uf.push(k); });
   if(r<0.03&&uf.length){ slot.fit=uf[(R()*uf.length)|0]; slot.hat=0; slot.gun=-1; slot.n=0; }
   else if(r<0.08&&uh.length){ slot.hat=uh[(R()*uh.length)|0]; slot.gun=-1; slot.n=0; }
   else if(r<0.2&&un.length){ slot.gun=un[(R()*un.length)|0]; slot.n=0; }
-  else { slot.gun=-1; var k=(!G.melee&&R()<0.6)?gi:(L&&!L.melee&&R()<0.6)?li:own[(R()*own.length)|0]; if(k===undefined)return; slot.to=k; slot.n=Math.max(2,Math.ceil(GUNS[k].cap*rnd(0.6,1.4))); }
+  else { slot.gun=-1; var k=(!G.melee&&!G.later&&R()<0.6)?gi:(L&&!L.melee&&!L.later&&R()<0.6)?li:own[(R()*own.length)|0]; if(k===undefined)return; slot.to=k; slot.n=Math.max(2,Math.ceil(GUNS[k].cap*rnd(0.6,1.4))); }
   slot.on=true; slot.t=90; slot.g.position.set(x,groundH(x,z),z); slot.g.visible=true; slot.pg.visible=slot.gun<0&&slot.hat<0; slot.gg.visible=slot.gun>=0; slot.hg.visible=slot.hat>=0; }
 function updateLoot(dt){ for(var i=0;i<loot.length;i++){ var l=loot[i]; if(!l.on)continue; l.t-=dt; l.sp.position.y=0.55+Math.sin(T*2.5+i)*0.1; l.sp.rotation.y+=dt*1.6;
     if(l.t<=0){ l.on=false; l.g.visible=false; continue; }
@@ -2555,7 +2575,7 @@ function avLoad(p,dt,by){ var on=loadR()||loadL(), wasL=LD.side==='L'; if(on)LD.
   if(R.cart&&ph!=='cap'&&R.key&&m.ch){ k=m.ch[R.emp[R.c]]; if((ph==='ball'||ph==='ram'&&u<0.74)&&k.ball.visible){ avPaperG.visible=true; if(avPaperG.parent!==m.cyl)m.cyl.add(avPaperG); avPaperG.position.set(k.cx*m.rc,k.sy*m.rc,k.ball.position.z+0.02); } }
   return w; }
 // every moving part of the real gun, copied to the one in his hand
-function twin(d,m){ var a=d.m; if(!a||!m)return; ['lev','plunger','hammer','hinge','gate','ejector','lever','cover','block'].forEach(function(n){ if(a[n]&&m[n]&&a[n].rotation){ m[n].rotation.copy(a[n].rotation); m[n].position.copy(a[n].position); } });
+function twin(d,m){ var a=d.m; if(!a||!m)return; if(a.mag&&m.mag){ m.mag.position.copy(a.mag.position); m.mag.visible=a.mag.visible; } ['lev','plunger','hammer','hinge','gate','ejector','lever','cover','block'].forEach(function(n){ if(a[n]&&m[n]&&a[n].rotation){ m[n].rotation.copy(a[n].rotation); m[n].position.copy(a[n].position); } });
   if(a.ch&&m.ch)for(var i=0;i<a.ch.length;i++){ var p=a.ch[i], q=m.ch[i]; q.ball.visible=p.ball.visible; q.cap.visible=p.cap.visible; q.ball.position.copy(p.ball.position); q.cap.position.copy(p.cap.position); }
   if(a.cyl&&m.cyl){ m.cyl.position.copy(a.cyl.position); m.cyl.visible=true; if(d.swap&&RL&&d===G){ m.cyl.position.x*=-1; var v=RL.t/RL.total; m.cyl.visible=!(v>0.42&&v<0.56); } } }
 function shownL(){ return L&&avLI===li&&avUL<0.75?L:null; } function shownG(){ return GUNS[avI]; }
@@ -5130,7 +5150,9 @@ function gunParcel(d){ var par=new THREE.Group(), P2=[], N2=[], C2=[], I2=[], v=
     var cnt=ix?ix.count:p.count; for(j=0;j<cnt;j+=3){ var a=ix?ix.getX(j):j, b=ix?ix.getX(j+1):j+1, e=ix?ix.getX(j+2):j+2; if(m.side===THREE.BackSide!==fl){ var t=b; b=e; e=t; } I2.push(a+k,b+k,e+k); if(m.side===THREE.DoubleSide)I2.push(a+k,e+k,b+k); } k+=p.count; });
   var s=d.long?0.94:d.melee?0.85:0.62, mz=Array.isArray(d.muzzle)?d.muzzle.slice():d.muzzle&&d.muzzle.isVector3?d.muzzle.toArray():d.muzzle&&d.muzzle.position?d.muzzle.position.toArray():[0,0.1,-0.6]; mz=[mz[0]*s,mz[1]*s,mz[2]*s]; if(d.long){ mz[1]+=0.03*s; mz[2]-=0.14*s; } else { mz[1]+=0.115*s; mz[2]-=0.10*s; }
   return {P:new Float32Array(P2),N:new Int8Array(N2),C:new Uint8Array(C2),I:new Uint32Array(I2),mz:mz}; }
-VOID=W.void=DGVoid(W,{belt:function(){ return {gi:gi,rig2:rig2,guns:GUNS.map(function(d,i){ return d.owned&&!d.melee?i:-1; }).filter(function(i){ return i>=0; })}; },arms:function(){ G.ammo=ammo; return {gi:gi,inf:!!infAmmo,rig2:rig2,out:!holst,guns:GUNS.map(function(d,i){ return !d.owned||d.melee&&KN.n<1&&i===9?null:{i:i,n:d.n,cap:d.cap,ammo:i===gi?ammo:d.ammo,res:d.res,cool:d.cool,kick:d.kick,spread:d.spread,smoke:d.smoke,vol:d.vol,pitch:d.pitch,reload:d.reload,long:!!d.long,melee:!!d.melee,pel:d.pellets||1,g:gunParcel(d)}; }).filter(function(q){ return q; })}; },
+VOID=W.void=DGVoid(W,{belt:function(){ G.ammo=ammo; return {gi:gi,rig2:rig2,later:infAmmo?[]:GUNS.map(function(d,i){ return d.later?{i:i,ammo:d.ammo,res:d.res}:null; }).filter(Boolean),guns:GUNS.map(function(d,i){ return d.owned&&!d.melee?i:-1; }).filter(function(i){ return i>=0; })}; },arms:function(){ G.ammo=ammo; return {gi:gi,inf:!!infAmmo,rig2:rig2,out:!holst,guns:GUNS.map(function(d,i){ return !d.owned||d.melee&&KN.n<1&&i===9?null:{i:i,n:d.n,cap:d.cap,ammo:i===gi?ammo:d.ammo,res:d.res,cool:d.cool,kick:d.kick,spread:d.spread,smoke:d.smoke,vol:d.vol,pitch:d.pitch,reload:d.reload,long:!!d.long,melee:!!d.melee,pel:d.pellets||1,g:gunParcel(d)}; }).filter(function(q){ return q; })}; },
+  // what he found down there and climbed out with. The first time, it goes on the end of the rack
+  later:function(q){ var fresh=null; (Array.isArray(q)?q:[]).forEach(function(e){ var d=e&&LATER[e.i]; if(!d)return; if(!GUNS[e.i]){ if(e.i!==GUNS.length)return; GUNS.push(d); rackUp(d,e.i); d.owned=true; fresh=d; WH.el.forEach(function(x){ x.remove(); }); WH.el=[]; } d.ammo=clamp(e.ammo|0,0,d.cap); d.res=Math.max(0,e.res|0); if(d===G)ammo=d.ammo; }); setAmmo(); updLeft(); return fresh; },
   armsBack:function(a){ if(!a||!a.guns)return; a.guns.forEach(function(q){ var d=GUNS[q.i]; if(!d||d.melee)return; d.ammo=clamp(q.ammo|0,0,d.cap); d.res=Math.max(0,q.res|0); }); reloading=0; RL=null; ammo=G.ammo; if(GUNS[a.gi]&&GUNS[a.gi].owned&&a.gi!==gi&&a.gi!==li)equip(a.gi); ammo=G.ammo; GUNS.forEach(function(d){ if(d.m&&d.m.ch){ var n=d===G?ammo:d.ammo; d.m.ch.forEach(function(c,j){ c.loaded=j<n; }); syncCh(d); } }); setAmmo(); },
   climb:function(h){ MT=null; mount=h; mountK=1; h.come=0; h.follow=false; h.mv=0; h.rear=null; h.rx=0; h.sway=0; },
   free:function(){ return !mount&&handsFree(); },mounting:function(){ return !!MT; },
